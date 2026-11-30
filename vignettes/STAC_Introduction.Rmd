@@ -344,7 +344,7 @@ nyc/
     └── ...
 ```
 
-Because the partition key is encoded in the folder names, duckDB (and Arrow) can skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
+Because the partition key is encoded in the folder names, DuckDB (and Arrow) can efficiently skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
 
 Now that the 
 
