@@ -420,7 +420,7 @@ Close the connection when you are done:
 DBI::dbDisconnect(con_nyc)
 ```
 
-### duckDB SQL
+### DuckDB SQL
 
 If you prefer SQL to `dplyr`, you can send raw SQL strings to duckDB with `DBI::dbGetQuery` (returns a data frame) and `DBI::dbExecute` (runs a statement and returns the number of affected rows). DuckDB's `read_parquet` function reads the downloaded files directly, and the `**` wildcard matches every partition folder.
 
