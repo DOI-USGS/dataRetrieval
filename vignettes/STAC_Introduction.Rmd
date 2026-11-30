@@ -246,6 +246,8 @@ data_tbl |>
 # ℹ more rows
 # ℹ Use `print(n = ...)` to see more rows
 ```
+The `?? x 10` in the first row of output indicates the full data set was not loaded into memory, despite looking similar to the output of a regular R tibble. That demonstrates the memory efficiency -- we don't need to scan the whole data set just to read the first 10 rows or compute grouped summaries.
+
 If we want to perform that entire summary and load the summary into memory:
 
 ```{r nonlazy, eval=FALSE}
