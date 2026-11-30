@@ -385,7 +385,7 @@ nyc_tbl
 ```
 
 
-Use `dplyr` verbs to filter and summarize. The query runs in duckDB against the local parquet files:
+Use `dplyr` verbs to filter and summarize. The query runs in DuckDB against the local parquet files:
 
 ```{r openLocalQuery, eval=FALSE}
 nyc_summary <- nyc_tbl |>
