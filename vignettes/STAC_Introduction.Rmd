@@ -206,12 +206,7 @@ data_tbl
  2 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
  3 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
  4 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
- 5 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
- 6 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
- 7 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
- 8 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
- 9 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
-10 5f9940b7927840d3ac520226… USGS-430639089185701   00045         
+       
 # ℹ more rows
 # ℹ 7 more variables: statistic_id <chr>, time <date>,
 #   value <chr>, unit_of_measure <chr>, approval_status <chr>,
@@ -239,12 +234,7 @@ data_tbl |>
  2 USGS-05427850          00665          2008-10-01   0.0919  6207
  3 USGS-05428600          00010          2017-11-03   5.18     621
  4 USGS-05406479          00300          2009-10-02  11.0     9137
- 5 USGS-054279465         80154          2009-06-19  14.5     5217
- 6 USGS-05427930          00530          2012-07-05  18.2     4835
- 7 USGS-05427927          00631          2012-06-23   8.81    4848
- 8 USGS-05427927          91060          2012-06-23  10.2     4848
- 9 USGS-05429120          00045          2025-06-19   0.0910   523
-10 USGS-05406500          00300          1986-02-14  11.1     4639
+
 # ℹ more rows
 # ℹ Use `print(n = ...)` to see more rows
 ```
@@ -348,7 +338,6 @@ nyc/
 
 Because the partition key is encoded in the folder names, DuckDB (and Arrow) can efficiently skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
 
-Now that the 
 
 ### Lazy Tibble
 
@@ -375,19 +364,13 @@ nyc_tbl
  2 a394ba8aa6d1441… USGS-01302020          63680          00011       
  3 c946acb1602d4ef… USGS-01302020          00010          00011       
  4 254fc69aca7c437… USGS-01302020          90860          00011       
- 5 18c38102a1e04f8… USGS-01302020          00400          00011       
- 6 de944b462bcf48d… USGS-01302020          00095          00011       
- 7 e5eb268f449c49d… USGS-01302020          00300          00011       
- 8 7c1f90fe567b4cd… USGS-01302020          00060          00011       
- 9 7c1f90fe567b4cd… USGS-01302020          00060          00011       
-10 c946acb1602d4ef… USGS-01302020          00010          00011       
+     
 # ℹ more rows
 # ℹ 7 more variables: time <dttm>, value <chr>,
 #   unit_of_measure <chr>, approval_status <chr>, qualifier <list>,
 #   last_modified <dttm>, method_category <chr>
 # ℹ Use `print(n = ...)` to see more rows
 ```
-
 
 Use `dplyr` verbs to filter and summarize. The query runs in DuckDB against the local parquet files:
 
@@ -423,6 +406,56 @@ Close the connection when you are done:
 ```{r closeLocal, eval=FALSE}
 DBI::dbDisconnect(con_nyc)
 ```
+
+### Multiple Collections Caveat
+
+It is important to know that if you had downloaded more than one collection, you need to specify a path to the specific collection for the input of `open_stac`. Here's an example of exploring just the daily data, even if you downloaded daily and continuous:
+
+```{r twoCollections, eval=FALSE}
+features_county <- search_stac(
+    county_name = "Dane County",
+    state_name = "Wisconsin",
+    site_type = "Stream",
+    collections = c("daily", "continuous")
+)
+
+dir.create("Dane", showWarnings = FALSE)
+
+partition_output <- download_stac(features = features_county,
+                                  file_directory = "Dane", 
+                                  output_returned = "partition_folder")
+
+partition_output
+#> "Dane/continuous" "Dane/daily"
+
+con_dane <- initial_connection()
+
+dane_tbl <- open_stac(
+  features = "Dane/daily",
+  con = con_dane
+)
+
+dane_tbl
+
+DBI::dbDisconnect(con_dane)
+```
+
+```
+# A query:  ?? x 10
+# Database: DuckDB 2.0.0 [Windows 10 x64:R 4.6.1/:memory:]
+   time_series_id  monitoring_location_id parameter_code statistic_id time      
+   <chr>           <chr>                  <chr>          <chr>        <date>    
+ 1 50f4289d95f846… USGS-05406000          00060          00003        1946-01-01
+ 2 50f4289d95f846… USGS-05406000          00060          00003        1946-01-02
+ 3 50f4289d95f846… USGS-05406000          00060          00003        1946-01-03
+ 4 50f4289d95f846… USGS-05406000          00060          00003        1946-01-04
+
+# ℹ more rows
+# ℹ 5 more variables: value <chr>, unit_of_measure <chr>,
+#   approval_status <chr>, qualifier <list>, last_modified <dttm>
+# ℹ Use `print(n = ...)` to see more rows
+```
+
 
 ### DuckDB SQL
 
@@ -562,11 +595,153 @@ df_site <- nyc_ds |>
 
 ## Further Considerations
 
+### Understanding output_returned
+
+The argument `output_returned` can be either "partition_folder" or "targets". Setting `output_returned = "partition_folder"` will return a path to the folder where each collection's data is stored. In this example, we see the difference between "partition_folder" or "targets":
+
+```{r understandOutput, eval=FALSE}
+features_county <- search_stac(
+    county_name = "Dane County",
+    state_name = "Wisconsin",
+    site_type = "Stream",
+    collections = c("daily")
+)
+
+dir.create("Dane", showWarnings = FALSE)
+
+partition_output <- download_stac(features = features_county,
+                                  file_directory = "Dane", 
+                                  output_returned = "partition_folder")
+
+partition_output
+#> "Dane/daily"
+
+targets_output <- download_stac(features = features_county,
+                                  file_directory = "Dane", 
+                                  output_returned = "targets")
+
+targets_output
+#> [1] "Dane/daily/monitoring_location_id=USGS-05406497/data.parquet"                  
+#> [2] "Dane/daily/monitoring_location_id=USGS-05406476/data.parquet" 
+#> [3] "Dane/daily/monitoring_location_id=USGS-05406483/data.parquet"
+#> ....etc....
+
+```
+
+:warning:
+
+If you download some data, and then later download more data, the data loaded from the "partition_folder" will include all the data from both downloads. 
+
+```{r moreData, eval=FALSE}
+monitoring_location_id <- c("USGS-01435000", "USGS-05406360")
+
+features <- search_stac(
+    monitoring_location_id = monitoring_location_id,
+    collections = c("daily"))
+
+dir.create("specific_sites", showWarnings = FALSE)
+
+local_path <- download_stac(
+  features = features,
+  file_directory = "specific_sites", 
+  output_returned = "partition_folder")
+
+more_features <- search_stac(
+    monitoring_location_id = c("USGS-05429120", "USGS-05406457"),
+    collections = c("daily"))
+
+more_local_path <- download_stac(
+  features = more_features,
+  file_directory = "specific_sites", 
+  output_returned = "partition_folder")
+
+local_path
+#> [1] "specific_sites/daily"
+more_local_path
+#> [1] "specific_sites/daily"
+
+con <- initial_connection()
+
+site_tbl <- open_stac(
+  features = more_local_path,
+  con = con
+)
+
+# So even though we input `more_local_path`, 
+# we see all 4 sites from both `local_path` and `more_local_path`
+site_tbl |> dplyr::pull(monitoring_location_id) |> unique()
+#> [1] "USGS-01435000" "USGS-05406360" "USGS-05406457" "USGS-05429120"
+
+DBI::dbDisconnect(con)
+
+ 
+```
+
+That means you cannot use the "partition_folder" output to get just the data from `more_features`. You will see the following warning if you do that:
+
+```
+Warning message:
+In download_stac(features = more_features, file_directory = "specific_sites") :
+  Files already existed within: specific_sites/daily
+```
+
+You can however use the "targets" output to do that:
+
+```{r targetsTwo, eval=FALSE}
+
+monitoring_location_id <- c("USGS-01435000", "USGS-05406360")
+
+features <- search_stac(
+    monitoring_location_id = monitoring_location_id,
+    collections = c("daily"))
+
+dir.create("specific_sites_2", showWarnings = FALSE)
+
+local_path <- download_stac(
+  features = features,
+  file_directory = "specific_sites_2", 
+  output_returned = "targets")
+
+more_features <- search_stac(
+    monitoring_location_id = c("USGS-05429120", "USGS-05406457"),
+    collections = c("daily"))
+
+more_local_path <- download_stac(
+  features = more_features,
+  file_directory = "specific_sites_2", 
+  output_returned = "targets")
+
+local_path
+#> [1] "specific_sites_2/daily/monitoring_location_id=USGS-05406360/data.parquet"
+#> [2] "specific_sites_2/daily/monitoring_location_id=USGS-01435000/data.parquet"
+more_local_path
+#> [1] "specific_sites_2/daily/monitoring_location_id=USGS-05406457/data.parquet"
+#> [2] "specific_sites_2/daily/monitoring_location_id=USGS-05429120/data.parquet"
+
+con <- initial_connection()
+
+site_tbl <- open_stac(
+  features = more_local_path,
+  con = con
+)
+
+# Now since we used the "targets" output, using `more_local_path`
+# only gives us the sites that were requested in `more_features`
+site_tbl |> dplyr::pull(monitoring_location_id) |> unique()
+#> [1] "USGS-05406457" "USGS-05429120"
+
+DBI::dbDisconnect(con)
+
+```
+
+
 ### Updating "Hot" Continuous Data
+
+
 
 ### Re-partition Examples
 
-The sweet spot of Hive partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universially smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name:
+The sweet spot of Hive partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universally smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name:
 
 ```{r repartition, eval=FALSE}
 library(duckdb)
@@ -627,9 +802,11 @@ DBI::dbDisconnect(con_1, shutdown = TRUE)
 
 ```
 
+Take time to think about how you plan to access/analyze your large data sets, and use that information to re-partition the data to maximize efficiency.
+
 ### Target Workflow
 
-You can use these functions in a targets workflow. Here is an example of a _targets.R file that could be used. In this example, we first find all the daily mean discharge in Alaska. In the `download_stac` function, we can set the argument `output_returned = "targets"`, then the result of that function will be a vector for the full path for all of the downloaded files. This vector can then be used in a dynamic branch in the next step:
+You can also use these functions in a (targets)[https://books.ropensci.org/targets/] workflow. Here is an example of a _targets.R file that could be used. In this example, we first find all the daily mean discharge in Alaska. In the `download_stac` function, we then set the argument `output_returned = "targets"`, the result of that function will be a vector for the full path for all of the downloaded files. Finally, the last target "modeled_data" creates a dynamic branch for each downloaded file. In this very simple example, we run a linear regression to demonstrate how a targets workflow might be used to model a large batch of data:
 
 ```{r target, eval=FALSE}
 library(targets)
@@ -642,6 +819,20 @@ tar_option_set(
     "here"
   )
 )
+
+model_data <- function(x) {
+  df <- arrow::read_parquet(x)
+  discharge <- df |>
+    dplyr::filter(
+      parameter_code == "00060",
+      statistic_id == "00003"
+    )
+  model_out <- lm(data = discharge, formula = value ~ time)
+  
+  slope <- coef(model_out)[["time"]]
+  return(slope)
+}
+
 
 dir.create("pqts", showWarnings = FALSE)
 
@@ -670,12 +861,15 @@ list(
       output_returned = "targets"
     )
   ),
+  # A dynamic branch based on the individual files in dwnlwd
+  # In this example, a model is run on each individual file:
   tar_target(
-    cleaned_data,
-    clean_files(x = dwnlwd, sites = sites),
+    modeled_data,
+    model_data(x = dwnlwd),
     pattern = map(dwnlwd),
     iteration = "vector"
   )
 )
+
 ```
 

@@ -68,11 +68,18 @@ open_stac <- function(
     ))
   } else {
     # Check if files exist
-    if (file.exists(features)) {
-      path_to_data <- dplyr::sql(sprintf(
-        "SELECT * FROM read_parquet('%s/**/*.parquet')",
-        features
-      ))
+    if (all(file.exists(features))) {
+      if (length(features) > 1) {
+        path_to_data <- dplyr::sql(sprintf(
+          "SELECT * FROM read_parquet([%s], union_by_name = true)",
+          paste(sprintf("'%s'", features), collapse = ", ")
+        ))
+      } else {
+        path_to_data <- dplyr::sql(sprintf(
+          "SELECT * FROM read_parquet('%s/**/*.parquet')",
+          features
+        ))
+      }
     } else {
       stop("Unknown features.")
     }
