@@ -179,7 +179,7 @@ features_county <- search_stac(
 
 The result of this function is a list with all the information that the next set of functions need to access the raw STAC files.
 
-Next, we can use that list to create a connection to the data in the cloud with the `open_stac` function. First, we need to create a connection. The function `initial_connection` establishes the connection and adds your `STAC_USGS_PAT` token to the request headers. It is important to remember to close your connection when you are done using `DBI::dbDisconnect`.
+Next, we can use that list to create a lazy connection to the data in the cloud with the `open_stac` function. First, we need to create a connection. The function `initial_connection` establishes a generic DuckDB connection and adds your `STAC_USGS_PAT` token to the request headers. It is important to remember to close your connection when you are done using `DBI::dbDisconnect`. The `open_stac` call points this connection to the specific parquet files returned by `search_stac`.
 
 ```{r openCon, eval=FALSE}
 con_1 <- initial_connection()
