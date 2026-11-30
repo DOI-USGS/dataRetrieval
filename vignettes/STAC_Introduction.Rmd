@@ -189,7 +189,7 @@ data_tbl <- open_stac(features = features_county,
 
 ```
 
-`data_tbl` is now a "lazy tibble". This mean you can use it as an input of any `dplyr` type commands. The full query is not sent until you `dplyr::collect()` the data. Before you run `dplyr::collect`, you can get some interesting information from the lazy tibble, all without loading the full dataset into memory:
+`data_tbl` is now a "lazy tibble". This mean you can use it as an input of any `dplyr` type commands. The full query is not sent until you `dplyr::collect()` the data. Before you run `dplyr::collect`, you can get some interesting information from the lazy tibble, all without loading the full dataset into memory. For example, showing the first 10 rows works the same as with a local tibble:
 
 ```{r lazytibble, eval=FALSE}
 data_tbl
