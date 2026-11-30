@@ -562,7 +562,7 @@ df_site <- nyc_ds |>
 
 ### Re-partition Examples
 
-The sweet spot of hive partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universially smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name:
+The sweet spot of Hive partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universially smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name:
 
 ```{r repartition, eval=FALSE}
 library(duckdb)
