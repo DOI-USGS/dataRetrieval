@@ -127,7 +127,7 @@ nrow(df_huc)
 
 ## Further Considerations
 
-Each time you run one of the "por" functions, the code will go to the STAC service, find the files you need, access and load the data into memory. Under the hood, it's using (duckDB)[https://duckdb.org/docs/2.0/clients/r/overview].
+Each time you run one of the "por" functions, the code will go to the STAC service, find the files you need, access and load the data into memory. Under the hood, it's using [DuckDB](https://duckdb.org/docs/2.0/clients/r/overview).
 
 If you are asking for large amounts of data, consider using the flexible workflow shown below.
 
