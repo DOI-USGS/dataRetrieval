@@ -286,7 +286,7 @@ DBI::dbDisconnect(con_1)
 
 ## Search -> Download
 
-The workflow above hit the data in the cloud - and every time you explored the data, some-to-many requests are generated. There are a variety of reasons you would prefer to have your data local. You can use the function `download_stac` to copy all of the STAC files from the `search_stac` function. The files are downloaded in a HIVE partitioned set of parquet files. The partitioning is done by monitoring_location_id. 
+The workflow above hit the data in the cloud - and every time you explored the data, some-to-many requests are generated. There are a variety of reasons you would prefer to have your data local. You can use the function `download_stac` to copy all of the STAC files from the `search_stac` function. The files are downloaded in a [Hive-partitioned](https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning#hive-partitioning) set of parquet files. The partitioning is done by monitoring_location_id. 
 
 Let's download all the continuous data that is available in the New York City area:
 
