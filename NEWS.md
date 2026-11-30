@@ -2,7 +2,7 @@ dataRetrieval 2.7.28
 ===================
 * Introduction of STAC service.
 * Added ability to turn off retrieval messages with `options("dataRetrieval.verbose" = FALSE)`
-* 
+* read_waterdata_combined_meta gets the `q` parameter for full text search
 
 dataRetrieval 2.7.27
 ===================
