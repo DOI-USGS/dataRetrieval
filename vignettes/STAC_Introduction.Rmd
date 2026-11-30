@@ -162,7 +162,9 @@ range(df_all$time)
 
 # Flexible Workflow
 
-What if you are asking for TONS of data? There are 3 main functions that allow you to search, (optionally) download, and then lazy load the data. What does it mean "lazy load the data"? A connection is established to the data files (either pointed at a local download or the files in the cloud) using duckDB. We will show a few examples of how the data can be explored with this connection without needing to load the entire dataset into memory. 
+The "por" functions mirror the other read_waterdata functions by loading data directly into your R session. For large requests, you run the risk of maxing out your computer's internal memory (RAM), causing your computer to slow or outright freeze. So, what if you are asking for TONS of data?  There are 3 main functions that allow you to search, (optionally) download, and then lazily load the data. 
+
+What does it mean "lazily load the data?" A connection is established to the data files (either pointed at a local download or the files in the cloud) using DuckDB. Data are not read into memory until explicitly requested using `dplyr::collect()` or similar. We will show a few examples of how the data can be explored with this connection without needing to load the entire dataset into memory. 
 
 ## Search -> Open Lazy Tibble
 
