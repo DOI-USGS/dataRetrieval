@@ -437,7 +437,7 @@ DBI::dbGetQuery(
 )
 ```
 
-A summary by site and parameter code, computed in duckDB. Only the summary table is loaded into R:
+A summary by site and parameter code, computed in DuckDB. Only the summary table is loaded into R:
 
 ```{r sqlSummary, eval=FALSE}
 sql_summary <- DBI::dbGetQuery(
