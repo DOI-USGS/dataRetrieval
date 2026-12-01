@@ -40,6 +40,8 @@ navbar:
     menu:
     - text: USGS Water Data APIs
       href: articles/read_waterdata_functions.html
+    - text: USGS STAC Introduction
+      href: articles/STAC_Introduction.html
     - text: Samples Data
       href: articles/samples_data.html
     - text: Daily Statistics

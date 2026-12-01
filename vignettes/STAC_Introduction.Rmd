@@ -631,9 +631,7 @@ targets_output
 
 ```
 
-:warning:
-
-If you download some data, and then later download more data, the data loaded from the "partition_folder" will include all the data from both downloads. 
+⚠️ If you download some data, and then later download more data, the data loaded from the "partition_folder" will include all the data from both downloads. 
 
 ```{r moreData, eval=FALSE}
 monitoring_location_id <- c("USGS-01435000", "USGS-05406360")
