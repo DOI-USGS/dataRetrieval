@@ -21,7 +21,7 @@ library(duckdb)
 library(dplyr)
 ```
 
-A new data warehouse contains continuous and daily time series data as cloud-native Parquet files indexed via the USGS' Water Data SpatioTemporal Asset Catalog (STAC) API. This new pathway makes it fast and easy to discover and download large amounts of water data.
+A new data warehouse contains continuous and daily time series data as cloud-native Parquet files indexed via the USGS Water Data SpatioTemporal Asset Catalog (STAC) API. This new pathway makes it fast and easy to discover and download large amounts of water data.
 
 The most authoritative, up-to-date version of a record can be retrieved from the OGC API services. OGC data are retrieved in the original "read_waterdata" functions. However, if you need lots of data, the new STAC functions are for you!
 
