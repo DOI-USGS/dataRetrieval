@@ -34,7 +34,7 @@
 #' features_2_sites <- search_stac(
 #'     monitoring_location_id = monitoring_location_id)
 #'
-#' files_out <- download_stac_parquet(
+#' files_out <- download_stac(
 #'     features = features_2_sites,
 #'     file_directory = file_out_dir,
 #'     output_returned = "files",
@@ -52,7 +52,7 @@
 #' )
 #' log_stac_limit()
 #'
-#' files_out_county <- download_stac_parquet(
+#' files_out_county <- download_stac(
 #'   features = dane_county_features,
 #'   file_directory = file_out_dane,
 #'   download_structure = "hive",

@@ -40,13 +40,13 @@
 #' raw_data_store <- file.path(tempdir(), "test_1")
 #' dir.create(raw_data_store, showWarnings = FALSE)
 #'
-#' local_path <- download_stac_parquet(
+#' local_path <- download_stac(
 #'   features = features,
 #'   file_directory = raw_data_store)
 #'
 #' con_2 <- initial_connection()
 #'
-#' data_tbl <- open_stac_parquet(features = local_path,
+#' data_tbl <- open_stac(features = local_path,
 #'                       con = con_2)
 #' head(data_tbl)
 #' log_stac_limit()
