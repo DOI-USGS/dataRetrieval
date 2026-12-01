@@ -141,7 +141,7 @@ reference:
     desc:  Retrieve full period of record data
     contents:
       - search_stac
-      - download_stac_parquet
+      - download_stac
       - initial_connection
       - open_stac_parquet
       - fix_continuous_overlap

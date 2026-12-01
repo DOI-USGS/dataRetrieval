@@ -2,7 +2,7 @@
 % Please edit documentation in R/open_stac.R
 \name{open_stac_parquet}
 \alias{open_stac_parquet}
-\title{Coordinate the request and retrieval of STAC calls}
+\title{Create a lazy-tibble from STAC parquet files}
 \usage{
 open_stac_parquet(con, features)
 }
@@ -12,7 +12,7 @@ open_stac_parquet(con, features)
 \item{features}{return from search_stac}
 }
 \description{
-Coordinate the request and retrieval of STAC calls
+Create a lazy-tibble from STAC parquet files
 }
 \examples{
 \dontshow{if (is_dataRetrieval_user()) withAutoprint(\{ # examplesIf}
