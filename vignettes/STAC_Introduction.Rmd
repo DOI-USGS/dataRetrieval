@@ -169,7 +169,7 @@ What does it mean "lazily load the data?" A connection is established to the dat
 
 ## Search -> Open Lazy Tibble
 
-The function `search_stac` let's us search the STAC. Available arguments are similar to those found in `read_waterdata_monitoring_location`. In this example, we're querying for all the daily STAC data available for Dane County, Wisconsin:
+The function `search_stac` lets us search the STAC. Available arguments are similar to those found in `read_waterdata_monitoring_location`. In this example, we're querying for all the daily STAC data available for Dane County, Wisconsin:
 
 ```{r search1}
 features_county <- search_stac(
