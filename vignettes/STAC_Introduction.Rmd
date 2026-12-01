@@ -49,7 +49,7 @@ The new functions are `read_waterdata_continous_por` and `read_waterdata_daily_p
 
 ## read_waterdata_continuous_por
 
-Possibly the best use-case for these new STAC function is for a user who wants the full period of record continuous data for a single site. Using the original OGC functions, this required looping many requests since the OGC continuous service limits requests to a 3 year period. In one test, it took 35 minutes to download all the data for a site that had nearly 30 years of continuous sensor data of 8 parameter codes. Using the STAC function, it took ~6 seconds. Here we wrap the call with `system.time` to show how long it took to retrieve the data:
+Possibly the best use-case for these new STAC function is for a user who wants the full period of record continuous data for a single site. Using the original OGC functions, this requires looping over many requests because the OGC continuous service limits requests to a 3 year period. In one test, it took 35 minutes to download all the data for a site that had nearly 30 years of continuous sensor data of 8 parameter codes. Using the STAC function, it took ~6 seconds. Here we wrap the call with `system.time` to show how long it took to retrieve the data:
 
 ```{r continous, eval=FALSE}
 library(dataRetrieval)
