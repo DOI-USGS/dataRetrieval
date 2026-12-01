@@ -182,12 +182,12 @@ features_county <- search_stac(
 
 The result of this function is a list with all the information that the next set of functions need to access the raw STAC files.
 
-Next, we can use that list to create a lazy connection to the data in the cloud with the `open_stac` function. First, we need to create a connection. The function `initial_connection` establishes a generic DuckDB connection and adds your `STAC_USGS_PAT` token to the request headers. It is important to remember to close your connection when you are done using `DBI::dbDisconnect`. The `open_stac` call points this connection to the specific parquet files returned by `search_stac`.
+Next, we can use that list to create a lazy connection to the data in the cloud with the `open_stac_parquet` function. First, we need to create a connection. The function `initial_connection` establishes a generic DuckDB connection and adds your `STAC_USGS_PAT` token to the request headers. It is important to remember to close your connection when you are done using `DBI::dbDisconnect`. The `open_stac_parquet` call points this connection to the specific parquet files returned by `search_stac`.
 
 ```{r openCon, eval=FALSE}
 con_1 <- initial_connection()
 
-data_tbl <- open_stac(features = features_county,
+data_tbl <- open_stac_parquet(features = features_county,
                       con = con_1)
 
 ```
@@ -283,7 +283,13 @@ DBI::dbDisconnect(con_1)
 
 ## Search -> Download
 
-The workflow above hit the data in the cloud - and every time you explored the data, some-to-many requests are generated. There are a variety of reasons you would prefer to have your data local. You can use the function `download_stac` to copy all of the STAC files from the `search_stac` function. The files are downloaded in a [Hive-partitioned](https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning#hive-partitioning) set of parquet files. The partitioning is done by monitoring_location_id. 
+The workflow above hit the data in the cloud - and every time you explored the data, some-to-many requests are generated. There are a variety of reasons you would prefer to have your data local. You can use the function `download_stac` to copy all of the STAC files from the `search_stac` function. 
+
+You can choose to have the files downloaded into a Hive-partitioned format (download_structure = "hive"), or have the files downloaded to a single folder based on the collection type (download_structure = "collection_folder").
+
+### Hive-partitioned download
+
+Using `download_structure = "hive"`, the files are downloaded in a [Hive-partitioned](https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning#hive-partitioning) set of parquet files. The partitioning is done by monitoring_location_id. 
 
 Let's download all the continuous data that is available in the New York City area:
 
@@ -303,7 +309,8 @@ dir.create("nyc", showWarnings = FALSE)
 download_path <- download_stac(
   features = features_nyc,
   file_directory = "nyc", 
-  output_returned = "partition_folder"
+  output_returned = "directory", 
+  download_structure = "hive"
 )
 
 download_path
@@ -341,15 +348,92 @@ nyc/
 
 Why create Hive-partitioned folders for each monitoring location's data? It saves time and computing power the next time you access your downloaded data by monitoring location. Because the partition key is encoded in the folder names, DuckDB (and Arrow) can efficiently skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
 
+### Collection folder download
+
+If instead you choose `download_structure = "collection_folder"`, the files are saved in a single subfolder of `file_directory`. The subfolder's name is the collection. There are no `monitoring_location_id=<id>` folders. Instead, each file name starts with the asset name and ends with the feature id, so every site's files sit side by side.
+
+Here we download the same New York City continuous data with a flat structure:
+
+```{r nyc_download_flat, eval=FALSE}
+dir.create("nyc_collection", showWarnings = FALSE)
+
+download_path_flat <- download_stac(
+  features = features_nyc,
+  file_directory = "nyc_collection", 
+  output_returned = "directory", 
+  download_structure = "collection_folder"
+)
+
+download_path_flat
+#> "nyc_collection/continuous"
+```
+
+The files are named `<asset>_<feature id>.parquet`:
+
+```
+nyc_collection/
+└── continuous/
+    ├── historical_USGS-01302020.parquet
+    ├── historical_USGS-01372043.parquet
+    ├── current_USGS-01372043.parquet
+    ├── historical_USGS-01376307.parquet
+    └── ...
+```
+
+If you download more than one collection, each collection still gets its own sibling folder:
+
+```
+nyc_collection/
+├── continuous/
+│   ├── historical_USGS-01302020.parquet
+│   └── ...
+└── daily/
+    ├── data_USGS-01302020.parquet
+    └── ...
+```
+
+To get the path of every individual file instead of the folder, use `output_returned = "files"`:
+
+```{r nyc_files_flat, eval=FALSE}
+files_flat <- download_stac(
+  features = features_nyc,
+  file_directory = "nyc_collection", 
+  output_returned = "files", 
+  download_structure = "collection_folder",
+  showWarnings = FALSE
+)
+
+head(files_flat, 3)
+#> [1] "nyc_collection/continuous/historical_USGS-01302020.parquet"
+#> [2] "nyc_collection/continuous/historical_USGS-01372043.parquet"
+#> [3] "nyc_collection/continuous/current_USGS-01372043.parquet"
+```
+
+The flat structure is a good fit if you want to work with a specific set of files (for example, in a targets workflow where each file is its own target), or if you just want all of the data from a collection in one place. Because `monitoring_location_id` is not encoded in the folder names, DuckDB and Arrow can't skip files based on a `monitoring_location_id` filter. They have to open every file and filter on the `monitoring_location_id` column inside it. If you plan to repeatedly query individual sites from a large download, the Hive-partitioned structure is the better choice.
+
+You can open a collection folder the same way as a Hive-partitioned folder. The `monitoring_location_id` column is stored inside each file, so it is available either way:
+
+```{r nyc_open_flat, eval=FALSE}
+con_flat <- initial_connection()
+
+nyc_flat_tbl <- open_stac_parquet(
+  features = download_path_flat,
+  con = con_flat
+)
+
+DBI::dbDisconnect(con_flat)
+```
+
+When opening a flat folder with Arrow, there is no partition key in the folder names to parse, so you don't need the `partitioning` argument: `arrow::open_dataset("nyc_collection/continuous", format = "parquet")`.
 
 ### Lazy Tibble
 
-The `open_stac` function works the same way on local files as it does on the cloud files shown earlier. Instead of the list returned by `search_stac`, pass it the path returned by `download_stac`. Nothing is loaded into memory until you call `dplyr::collect()`.
+The `open_stac_parquet` function works the same way on local files as it does on the cloud files shown earlier. Instead of the list returned by `search_stac`, pass it the path returned by `download_stac`. Nothing is loaded into memory until you call `dplyr::collect()`.
 
 ```{r openLocal, eval=FALSE}
 con_nyc <- initial_connection()
 
-nyc_tbl <- open_stac(
+nyc_tbl <- open_stac_parquet(
   features = download_path,
   con = con_nyc
 )
@@ -412,7 +496,7 @@ DBI::dbDisconnect(con_nyc)
 
 ### Multiple Collections Caveat
 
-It is important to know that if you had downloaded more than one collection, you need to specify a path to the specific collection for the input of `open_stac`. Here's an example of exploring just the daily data, even if you downloaded daily and continuous:
+It is important to know that if you had downloaded more than one collection, you need to specify a path to the specific collection for the input of `open_stac_parquet`. Here's an example of exploring just the daily data, even if you downloaded daily and continuous:
 
 ```{r twoCollections, eval=FALSE}
 features_county <- search_stac(
@@ -426,14 +510,14 @@ dir.create("Dane", showWarnings = FALSE)
 
 partition_output <- download_stac(features = features_county,
                                   file_directory = "Dane", 
-                                  output_returned = "partition_folder")
+                                  output_returned = "directory")
 
 partition_output
 #> "Dane/continuous" "Dane/daily"
 
 con_dane <- initial_connection()
 
-dane_tbl <- open_stac(
+dane_tbl <- open_stac_parquet(
   features = "Dane/daily",
   con = con_dane
 )
@@ -600,28 +684,28 @@ df_site <- nyc_ds |>
 
 ### Understanding output_returned
 
-The argument `output_returned` can be either "partition_folder" or "targets". Setting `output_returned = "partition_folder"` will return a path to the folder where each collection's data is stored. In this example, we see the difference between "partition_folder" or "targets":
+The argument `output_returned` can be either "directory" or "files". Setting `output_returned = "directory"` will return a path to the folder where each collection's data is stored. In this example, we see the difference between "directory" or "files":
 
 ```{r understandOutput, eval=FALSE}
 features_county <- search_stac(
     county_name = "Dane County",
     state_name = "Wisconsin",
     site_type = "Stream",
-    collections = c("daily")
+    collections = "daily"
 )
 
 dir.create("Dane", showWarnings = FALSE)
 
 partition_output <- download_stac(features = features_county,
                                   file_directory = "Dane", 
-                                  output_returned = "partition_folder")
+                                  output_returned = "directory")
 
 partition_output
 #> "Dane/daily"
 
 targets_output <- download_stac(features = features_county,
                                   file_directory = "Dane", 
-                                  output_returned = "targets")
+                                  output_returned = "files")
 
 targets_output
 #> [1] "Dane/daily/monitoring_location_id=USGS-05406497/data.parquet"                  
@@ -663,7 +747,7 @@ more_local_path
 
 con <- initial_connection()
 
-site_tbl <- open_stac(
+site_tbl <- open_stac_parquet(
   features = more_local_path,
   con = con
 )
@@ -721,7 +805,7 @@ more_local_path
 
 con <- initial_connection()
 
-site_tbl <- open_stac(
+site_tbl <- open_stac_parquet(
   features = more_local_path,
   con = con
 )
@@ -803,7 +887,7 @@ The "current" and "historical" data can overlap, so the same `time_series_id` an
 ```{r readUpdated, eval=FALSE}
 con <- initial_connection()
 
-nyc_tbl <- open_stac(
+nyc_tbl <- open_stac_parquet(
   features = download_path,
   con = con
 )
@@ -864,7 +948,7 @@ con_1 <- initial_connection()
 # dbExecute(con_1, "SET memory_limit = '1GB';")
 # My regular laptop has 32GB installed RAM
 
-register_data <- open_stac(features = dwnlwd, 
+register_data <- open_stac_parquet(features = dwnlwd, 
                       con = con_1) |> 
   filter(time_series_id %in% sites$combined_meta_id) |> 
   left_join(sites |> 

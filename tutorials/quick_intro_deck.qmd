@@ -335,7 +335,7 @@ usethis::edit_r_environ()
 
 ```{r}
 #| eval: false
-API_USGS_PAT = "abc123"
+API_USGS_PAT <- "abc123"
 ```
 
 3. Save that file using the save button
@@ -403,7 +403,7 @@ knitr::kable(list(df, df2))
 
 ## Let's Go! {.smaller}
 
-We're going walk through 3 retrievals:
+We're going walk through 4 retrievals:
 
 * **Workflow 1**: Daily Data
 
@@ -422,6 +422,12 @@ We're going walk through 3 retrievals:
   - Uses the new USGS Water Data API 
   
   - Modern data access point going forward
+
+* **Workflow 4**: Period of Record Continuous Data
+
+  - Uses the new USGS Water Data STAC service
+  
+  - Fast access to full period of record data
 
 
 ::: footer
@@ -605,24 +611,24 @@ Here are a bunch of valid inputs:
 ```{r}
 #| code-line-numbers: "1-9|10-11|12-15|16-19"
 # Ask for exact times:
-time = "2025-01-01"
-time = as.Date("2025-01-01")
-time = "2025-01-01T23:20:50Z"
-time = as.POSIXct(
+time <- "2025-01-01"
+time <- as.Date("2025-01-01")
+time <- "2025-01-01T23:20:50Z"
+time <- as.POSIXct(
   "2025-01-01T23:20:50Z",
   format = "%Y-%m-%dT%H:%M:%S",
   tz = "UTC"
 )
 # Ask for specific range
-time = c("2024-01-01", "2025-01-01") # or Dates or POSIXs
+time <- c("2024-01-01", "2025-01-01") # or Dates or POSIXs
 # Asking beginning of record to specific end:
-time = c(NA, "2024-01-01") # or Date or POSIX
+time <- c(NA, "2024-01-01") # or Date or POSIX
 # Asking specific beginning to end of record:
-time = c("2024-01-01", NA) # or Date or POSIX
+time <- c("2024-01-01", NA) # or Date or POSIX
 # Ask for period
-time = "P1M" # past month
-time = "P7D" # past 7 days
-time = "PT12H" # past hours
+time <- "P1M" # past month
+time <- "P7D" # past 7 days
+time <- "PT12H" # past hours
 ```
 
 :::
@@ -666,10 +672,10 @@ site = "USGS-01631000"
 pcode = "00660"
 
 qw_data, md_qw = waterdata.get_samples(
-    monitoringLocationIdentifier = site,
-    usgsPCode = pcode,
-    service = "results",
-    profile = "basicphyschem",
+    monitoringLocationIdentifier=site,
+    usgsPCode=pcode,
+    service="results",
+    profile="basicphyschem",
 )
 
 qw_data.shape[1]
@@ -752,11 +758,11 @@ dt_me(df, escape = FALSE, paging = FALSE)
 :::
 
 
-## Workflow 3: Continuous data for known site
+## Workflow 3: Most recent continuous data for known site
 
 * Continuous data is the high-frequency sensor data. 
 
-* We'll look at Suisun Bay a Van Sickle Island NR Pittsburg CA ("USGS-11455508"), with parameter code "99133" which is Nitrate plus Nitrite.
+* We'll look at discharge ("00060") at Colorado River at Lees Ferry, AZ ("USGS-09380000").
 
 ## Workflow 3: Continuous data for known site {.smaller}
 
@@ -770,15 +776,13 @@ dt_me(df, escape = FALSE, paging = FALSE)
 
 ```{r}
 #| eval: false
-site_id <- "USGS-11455508"
-p_code_rt <- "99133"
-start_date <- "2024-01-01"
-end_date <- "2024-06-01"
+site_id <- "USGS-09380000"
+p_code <- "00060"
 
 continuous_data <- read_waterdata_continuous(
   monitoring_location_id = site_id,
-  parameter_code = p_code_rt,
-  time = c(start_date, end_date)
+  parameter_code = p_code,
+  time = "P7D"
 )
 names(continuous_data)
 ```
@@ -791,15 +795,13 @@ names(continuous_data)
 #| results: markup
 #| echo: false
 options(width = 30)
-site_id <- "USGS-11455508"
-p_code_rt <- "99133"
-start_date <- "2024-01-01"
-end_date <- "2024-06-01"
+site_id <- "USGS-09380000"
+p_code <- "00060"
 
 continuous_data <- read_waterdata_continuous(
   monitoring_location_id = site_id,
-  parameter_code = p_code_rt,
-  time = c(start_date, end_date)
+  parameter_code = p_code,
+  time = "P7D"
 )
 names(continuous_data)
 ```
@@ -816,12 +818,12 @@ names(continuous_data)
 
 ```{python}
 #| eval: false
-site_id = "USGS-11455508"
-p_code_rt = "99133"
-date_range = "2024-01-01/2024-06-01"
+site_id = "USGS-09380000"
+p_code = "00060"
+date_range = "P7D"
 
 continuous_data, md_cont = waterdata.get_continuous(
-    monitoring_location_id=site_id, parameter_code=p_code_rt, time=date_range
+    monitoring_location_id=site_id, parameter_code=p_code, time=date_range
 )
 ```
 
@@ -834,12 +836,12 @@ continuous_data, md_cont = waterdata.get_continuous(
 #| results: markup
 #| echo: false
 pd.set_option("display.width", 30)
-site_id = "USGS-11455508"
-p_code_rt = "99133"
-date_range = "2024-01-01/2024-06-01"
+site_id = "USGS-09380000"
+p_code = "00060"
+date_range = "P7D"
 
 continuous_data, md_cont = waterdata.get_continuous(
-    monitoring_location_id=site_id, parameter_code=p_code_rt, time=date_range
+    monitoring_location_id=site_id, parameter_code=p_code, time=date_range
 )
 continuous_data.columns
 ```
@@ -871,6 +873,123 @@ ggplot(data = continuous_data) +
 plt.figure()
 plt.scatter(x=continuous_data.time, y=continuous_data.value)
 ```
+
+:::
+
+## Workflow 4: Period of Record Continuous Data {.smaller}
+
+* `read_waterdata_continuous` limits requests to a short time window, so getting a long record means looping over many requests.
+
+* The new STAC service stores the full period of record as cloud-native parquet files. 
+
+* `read_waterdata_continuous_por` ("por" = period of record) retrieves all of a site's continuous data in one call.
+
+* The STAC files are refreshed often, but may not include the very latest data. Fill in recent data with `read_waterdata_continuous`.
+
+* Tip: request a separate USGS API token for STAC, and save it as `STAC_USGS_PAT` in your .Renviron.
+
+::: footer
+
+:::
+
+## Workflow 4: Period of Record Continuous Data {.smaller}
+
+Let's get all of the nitrate plus nitrite ("99133") data for Suisun Bay a Van Sickle Island NR Pittsburg CA ("USGS-11455508").
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r}
+continuous_por <- read_waterdata_continuous_por(
+  monitoring_location_id = "USGS-11455508",
+  parameter_code = "99133"
+)
+
+nrow(continuous_por)
+range(continuous_por$time)
+```
+
+:::
+
+::: {.column width="50%"}
+
+```{r}
+ggplot(data = continuous_por) +
+  geom_point(aes(x = time, y = value))
+```
+
+:::
+
+::::
+
+::: footer
+
+:::
+
+## Workflow 4: Search, Download, Open {.smaller}
+
+For larger requests, the flexible workflow keeps data out of memory until you ask for it:
+
+1. `search_stac`: find the files available for your query
+
+2. `download_stac`: (optional) copy the files locally as Hive partitioned parquet files
+
+3. `open_stac_parquet`: open a "lazy" connection to the data, then use `dplyr` verbs
+
+```{r}
+#| eval: false
+features <- search_stac(
+  monitoring_location_id = "USGS-11455508",
+  collections = "continuous"
+)
+
+dir.create("stac_data", showWarnings = FALSE)
+
+local_path <- download_stac(
+  features = features,
+  file_directory = "stac_data"
+)
+```
+
+::: footer
+
+:::
+
+## Workflow 4: Search, Download, Open {.smaller}
+
+`open_stac_parquet` returns a lazy table. The work happens in duckDB, and only the result of `dplyr::collect()` is loaded into R:
+
+```{r}
+#| eval: false
+con <- initial_connection()
+
+continuous_tbl <- open_stac_parquet(
+  features = local_path,
+  con = con
+)
+
+monthly_summary <- continuous_tbl |>
+  dplyr::filter(parameter_code == "99133") |>
+  dplyr::mutate(
+    value = as.numeric(value),
+    Month = lubridate::month(time)
+  ) |>
+  dplyr::summarise(
+    n_obs = dplyr::n(),
+    mean_val = mean(value, na.rm = TRUE),
+    .by = Month
+  ) |>
+  dplyr::arrange(Month) |>
+  dplyr::collect() |>
+  dplyr::mutate(Month = factor(month.abb[Month], levels = month.abb))
+
+DBI::dbDisconnect(con)
+```
+
+More details: [STAC Introduction](https://doi-usgs.github.io/dataRetrieval/articles/STAC_Introduction.html)
+
+::: footer
 
 :::
 

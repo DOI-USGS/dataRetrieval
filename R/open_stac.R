@@ -17,7 +17,7 @@
 #' ###################################################
 #' # No download, no load: Returns lazy table
 #' con_1 <- initial_connection()
-#' data_tbl <- open_stac(features = features,
+#' data_tbl <- open_stac_parquet(features = features,
 #'                       con = con_1)
 #' head(data_tbl)
 #' dplyr::count(data_tbl)
@@ -40,13 +40,13 @@
 #' raw_data_store <- file.path(tempdir(), "test_1")
 #' dir.create(raw_data_store, showWarnings = FALSE)
 #'
-#' local_path <- download_stac(
+#' local_path <- download_stac_parquet(
 #'   features = features,
 #'   file_directory = raw_data_store)
 #'
 #' con_2 <- initial_connection()
 #'
-#' data_tbl <- open_stac(features = local_path,
+#' data_tbl <- open_stac_parquet(features = local_path,
 #'                       con = con_2)
 #' head(data_tbl)
 #' log_stac_limit()
@@ -55,7 +55,7 @@
 #'
 #'
 #' }
-open_stac <- function(
+open_stac_parquet <- function(
   con,
   features
 ) {
@@ -121,7 +121,7 @@ open_stac <- function(
 #' raw_data_store <- file.path(tempdir(), "test_1")
 #' dir.create(raw_data_store, showWarnings = FALSE)
 #'
-#' local_path <- download_stac(
+#' local_path <- download_stac_parquet(
 #'   features = features,
 #'   file_directory = raw_data_store)
 #'

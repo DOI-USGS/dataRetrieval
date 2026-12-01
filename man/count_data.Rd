@@ -39,7 +39,7 @@ DBI::dbDisconnect(con_1)
 raw_data_store <- file.path(tempdir(), "test_1")
 dir.create(raw_data_store, showWarnings = FALSE)
 
-local_path <- download_stac(
+local_path <- download_stac_parquet(
   features = features,
   file_directory = raw_data_store)
 

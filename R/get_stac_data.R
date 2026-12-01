@@ -43,7 +43,7 @@ get_stac_data <- function(
   con_1 <- initial_connection()
   on.exit(DBI::dbDisconnect(con_1))
 
-  df_out <- open_stac(
+  df_out <- open_stac_parquet(
     features = features,
     con = con_1
   )

@@ -5,8 +5,12 @@
 #' @param features Output from search_stac
 #' @param file_directory Folder to store parquet files.
 #' @param output_returned Output of this function is either a vector of file
-#' paths that point to each individual file ("targets"), or the subfolder of
-#' partitioned parquet files ("partition_folder")
+#' paths that point to each individual file ("files"), or the subfolder of
+#' partitioned parquet files ("directory")
+#' @param download_structure  Options are either "hive" or "collection_folder".
+#' Default is "hive" which will save the data in a
+#' Hive-partitioned format. "collection_folder" will save the data in
+#' a single folder based on file_directory and collection.
 #' @param showWarnings Logical, whether to show a warning if the
 #' file_directory already has subdirectory of the requested collection.
 #' @param overwrite Logical, whether to overwrite local files
@@ -18,7 +22,8 @@
 #' subfolder of the file_directory, and within those subfolders are partitioned
 #' parquet files.
 #'
-#' @return vector of file paths to downloaded data
+#' @return vector of individual file paths to downloaded data if output_returned
+#' is "files". vector of folder paths to the data if output_returned is "directory"
 #' @examplesIf is_dataRetrieval_user()
 #'
 #' \donttest{
@@ -27,14 +32,14 @@
 #' file_out_dir <- tempdir()
 #'
 #' features_2_sites <- search_stac(
-#'     monitoring_location_id = monitoring_location_id,
-#'     collections = c("daily", "continuous"))
+#'     monitoring_location_id = monitoring_location_id)
 #'
-#' files_out <- download_stac(
+#' files_out <- download_stac_parquet(
 #'     features = features_2_sites,
-#'     file_directory = file_out_dir)
+#'     file_directory = file_out_dir,
+#'     output_returned = "files",
+#'     download_structure = "collection_folder")
 #'
-#' files_out
 #' log_stac_limit()
 #'
 #' file_out_dane <- tempdir()
@@ -47,9 +52,11 @@
 #' )
 #' log_stac_limit()
 #'
-#' files_out_county <- download_stac(
+#' files_out_county <- download_stac_parquet(
 #'   features = dane_county_features,
-#'   file_directory = file_out_dane)
+#'   file_directory = file_out_dane,
+#'   download_structure = "hive",
+#'   output_returned = "directory")
 #'
 #' log_stac_limit()
 #'
@@ -57,11 +64,14 @@
 download_stac <- function(
   features,
   file_directory = tempdir(),
-  output_returned = c("partition_folder"),
+  output_returned = "directory",
+  download_structure = "hive",
   showWarnings = TRUE,
   overwrite = TRUE
 ) {
-  match.arg(output_returned, c("partition_folder", "targets"))
+  match.arg(output_returned, c("directory", "files"))
+  match.arg(download_structure, c("hive", "collection_folder"))
+
   multiple_files <- length(features) > 1
   collections <- unlist(unique(sapply(features, function(x) x["collection"])))
   multiple_assests <- length(collections) > 1
@@ -84,6 +94,8 @@ download_stac <- function(
 
     id <- f[["id"]]
 
+    ml <- sapply(strsplit(id, "\\."), function(x) x[[1]])
+
     collection <- f[["collection"]]
 
     p1 <- file.path(
@@ -93,20 +105,37 @@ download_stac <- function(
 
     dir.create(p1, showWarnings = FALSE)
 
-    partition_path <- file.path(
-      p1,
-      paste0("monitoring_location_id=", id)
-    )
-
-    dir.create(partition_path, showWarnings = FALSE)
-
-    for (i in seq_along(urls)) {
-      path_to_save <- file.path(
-        partition_path,
-        paste0(names(urls[i]), ".parquet")
+    if (download_structure == "hive") {
+      partition_path <- file.path(
+        p1,
+        paste0("monitoring_location_id=", ml)
       )
 
-      if (output_returned == "targets") {
+      dir.create(partition_path, showWarnings = FALSE)
+    } else {
+      partition_path <- p1
+    }
+
+    for (i in seq_along(urls)) {
+      rating <- grepl(pattern = ".rdb", id)
+
+      if (rating) {
+        path_to_save <- file.path(partition_path, id)
+      } else {
+        if (download_structure == "hive") {
+          path_to_save <- file.path(
+            partition_path,
+            paste0(names(urls[i]), ".parquet")
+          )
+        } else {
+          path_to_save <- file.path(
+            partition_path,
+            paste0(names(urls[i]), "_", id, ".parquet")
+          )
+        }
+      }
+
+      if (output_returned == "files") {
         paths_out <- c(paths_out, path_to_save)
       }
 
@@ -117,14 +146,16 @@ download_stac <- function(
         }
       }
 
-      message("Downloading ", id, ": ", collection)
+      if (isTRUE(getOption("dataRetrieval.verbose"))) {
+        message("Downloading ", id, ": ", collection)
+      }
 
       resp <- httr2::request(urls[i]) |>
         basic_request() |>
         httr2::req_perform(path = path_to_save)
     }
 
-    if (output_returned == "partition_folder") {
+    if (output_returned == "directory") {
       paths_out <- unique(c(paths_out, p1))
     }
   }

@@ -124,12 +124,27 @@ read_waterdata_ratings <- function(
   features <- do.call(search_stac, search_features)
 
   if (download_and_parse) {
+    files <- download_stac(
+      features,
+      file_directory = file_path,
+      output_returned = "files",
+      download_structure = "collection_folder"
+    )
+
     return_list <- list()
-    for (feature in features) {
-      id <- feature$id
-      df <- download_convert(feature, file_path, file_type)
-      if (!is.null(df)) {
-        return_list[[id]] <- df
+    for (file in files) {
+      id <- sapply(strsplit(x = file, split = "\\/ratings\\/"), function(x) {
+        x[[length(x)]]
+      })
+
+      rating <- importRDB1(file)
+      metadata <- parse_ratings_metadata(rating)
+
+      if (!is.null(rating)) {
+        return_list[[id]] <- list(
+          ratings = rating,
+          metadata = parse_ratings_metadata(rating)
+        )
       }
     }
 
@@ -139,31 +154,6 @@ read_waterdata_ratings <- function(
   }
 }
 
-# Download and convert a rating curve feature to a tidy list
-download_convert <- function(feature, file_path, file_type) {
-  links <- feature$links
-  id <- feature$id
-  url <- feature$assets$data$href
-
-  req <- httr2::request(url) |>
-    basic_request()
-
-  if (any(sapply(file_type, function(x) grepl(x, url)))) {
-    full_file_path <- file.path(file_path, id)
-    if (isTRUE(getOption("dataRetrieval.verbose"))) {
-      message("Requesting: \n", url)
-    }
-
-    resp <- httr2::req_perform(req, path = full_file_path)
-    rating <- importRDB1(full_file_path)
-    return(list(
-      ratings = rating,
-      metadata = parse_ratings_metadata(rating)
-    ))
-  }
-
-  return(NULL)
-}
 
 # Parse a single key=value or key="value" token into a named list
 parse_kv_tokens <- function(line) {

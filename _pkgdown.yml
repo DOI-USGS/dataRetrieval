@@ -78,9 +78,11 @@ reference:
     desc: Functions to retrieve USGS Water Data.
     contents:
       - read_waterdata_samples
-      - read_waterdata_stats_por
-      - read_waterdata_daily
       - read_waterdata_continuous
+      - read_waterdata_continuous_por
+      - read_waterdata_daily
+      - read_waterdata_daily_por
+      - read_waterdata_stats_por
       - read_waterdata_ts_meta
       - read_waterdata_monitoring_location
       - read_waterdata_latest_continuous
@@ -135,15 +137,13 @@ reference:
       - importWaterML1
       - importWaterML2
       - importWQP
-  - title: STAC Functions
+  - title: Flexible STAC Functions
     desc:  Retrieve full period of record data
     contents:
-      - read_waterdata_daily_por
-      - read_waterdata_continuous_por
       - search_stac
-      - download_stac
+      - download_stac_parquet
       - initial_connection
-      - open_stac
+      - open_stac_parquet
       - fix_continuous_overlap
       - log_stac_limit
       - count_data
