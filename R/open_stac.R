@@ -1,4 +1,4 @@
-#' Coordinate the request and retrieval of STAC calls
+#' Create a lazy-tibble from STAC parquet files
 #'
 #' @param features return from search_stac
 #' @param con Connection

@@ -103,7 +103,7 @@ wisconsin_data <- read_waterdata_continuous_por(
 ```
 
 ```
-Estimated memory size of the dataset:5925.91 MB
+Estimated memory size of the dataset:5930.98 MB
 
 Error in check_memory(data_tbl$total_rows, memory_MB_limit, ncol = ncol(df_out)) : 
   Increase the memory_MB_limit parameter to allow this query to be loaded.
@@ -122,7 +122,7 @@ nrow(df_huc)
 ```
 
 ```
-472717
+472886
 ```
 
 ## Further Considerations
@@ -140,7 +140,7 @@ df <- read_waterdata_continuous_por(
 
 latest_modified <- max(df$last_modified)
 latest_modified
-#> [1] "2026-11-24 05:26:19 UTC"
+#> [1] "2026-12-01 05:27:17 UTC"
 
 df_new <- read_waterdata_continuous(
   monitoring_location_id = "USGS-01435000",
@@ -152,13 +152,13 @@ df_new <- read_waterdata_continuous(
 )
 
 range(df_new$time)
-#> [1] "2026-11-24 05:30:00 UTC" "2026-11-25 18:15:00 UTC"
+#> [1] "2026-12-01 05:30:00 UTC" "2026-12-01 18:15:00 UTC"
 
 df_all <- df |> 
   dplyr::bind_rows(df_new)
 
 range(df_all$time)
-#> [1] "1987-04-01 05:15:00 UTC" "2026-11-25 18:15:00 UTC"
+#> [1] "1987-04-01 05:15:00 UTC" "2026-12-01 18:15:00 UTC"
 ```
 
 # Flexible Workflow
@@ -235,7 +235,7 @@ data_tbl |>
  2 USGS-05427850          00665          2008-10-01   0.0919  6207
  3 USGS-05428600          00010          2017-11-03   5.18     621
  4 USGS-05406479          00300          2009-10-02  11.0     9137
-
+...
 # ℹ more rows
 # ℹ Use `print(n = ...)` to see more rows
 ```
@@ -518,7 +518,7 @@ partition_output
 con_dane <- initial_connection()
 
 dane_tbl <- open_stac_parquet(
-  features = "Dane/daily",
+  features = "Dane/daily", #or partition_output[2]
   con = con_dane
 )
 
@@ -559,6 +559,11 @@ DBI::dbGetQuery(
 )
 ```
 
+```
+    n_rows
+1 22456339
+```
+
 A summary by site and parameter code, computed in DuckDB. Only the summary table is loaded into R:
 
 ```{r sqlSummary, eval=FALSE}
@@ -575,6 +580,18 @@ sql_summary <- DBI::dbGetQuery(
    GROUP BY monitoring_location_id, parameter_code
    ORDER BY monitoring_location_id, parameter_code"
 )
+head(sql_summary, 3)
+```
+
+```
+  monitoring_location_id parameter_code          start_time            end_time
+1          USGS-01302020          00010 2021-06-28 16:45:00 2026-12-01 04:30:00
+2          USGS-01302020          00060 2007-10-01 05:00:00 2026-12-01 04:30:00
+3          USGS-01302020          00065 2007-10-01 05:00:00 2026-12-01 04:30:00
+   n_obs   mean_val
+1 186147 13.7268691
+2 666049 74.6325464
+3 668355  0.7805187
 ```
 
 `value` is stored as text, so `TRY_CAST(value AS DOUBLE)` converts it and returns `NULL` for anything that can't be converted. To pass values into a query safely, use `?` placeholders and the `params` argument rather than pasting strings together:
@@ -588,6 +605,22 @@ df_site <- DBI::dbGetQuery(
      AND parameter_code = ?",
   params = list("USGS-01302020", "00060")
 )
+head(df_site, 3)
+```
+
+```
+                    time_series_id monitoring_location_id parameter_code
+1 7c1f90fe567b4cdaa6ddd76127ae4140          USGS-01302020          00060
+2 7c1f90fe567b4cdaa6ddd76127ae4140          USGS-01302020          00060
+3 7c1f90fe567b4cdaa6ddd76127ae4140          USGS-01302020          00060
+  statistic_id                time value unit_of_measure approval_status qualifier
+1        00011 2026-07-04 05:45:00  25.4          ft^3/s        Approved      NULL
+2        00011 2026-07-04 06:00:00  25.4          ft^3/s        Approved      NULL
+3        00011 2026-07-04 06:15:00  25.4          ft^3/s        Approved      NULL
+        last_modified method_category
+1 2026-11-09 17:33:11            <NA>
+2 2026-11-09 17:33:11            <NA>
+3 2026-11-09 17:33:11            <NA>
 ```
 
 If you run several queries against the same files, create a view once and query it by name. `dbExecute` runs statements that don't return rows:
@@ -606,6 +639,27 @@ DBI::dbGetQuery(
    GROUP BY parameter_code
    ORDER BY n_obs DESC"
 )
+```
+
+```
+   parameter_code   n_obs
+1           62611 5080265
+2           62620 3251539
+3           62610 3222729
+4           62619 2505005
+5           00060 1709626
+6           00065 1511418
+7           00010  925588
+8           63680  900492
+9           00095  805663
+10          90860  805643
+11          00400  510725
+12          00300  486863
+13          62615  277702
+14          62614  221084
+15          99409  179416
+16          72137   31373
+17          72019   31208
 ```
 
 Close the connection when you are done:
@@ -703,11 +757,11 @@ partition_output <- download_stac(features = features_county,
 partition_output
 #> "Dane/daily"
 
-targets_output <- download_stac(features = features_county,
-                                  file_directory = "Dane", 
-                                  output_returned = "files")
+files_output <- download_stac(features = features_county,
+                              file_directory = "Dane", 
+                              output_returned = "files")
 
-targets_output
+files_output
 #> [1] "Dane/daily/monitoring_location_id=USGS-05406497/data.parquet"                  
 #> [2] "Dane/daily/monitoring_location_id=USGS-05406476/data.parquet" 
 #> [3] "Dane/daily/monitoring_location_id=USGS-05406483/data.parquet"
@@ -715,7 +769,7 @@ targets_output
 
 ```
 
-⚠️ If you download some data, and then later download more data, the data loaded from the "partition_folder" will include all the data from both downloads. 
+⚠️ If you download some data, and then later download more data, the data loaded from the "directory" will include all the data from both downloads. 
 
 ```{r moreData, eval=FALSE}
 monitoring_location_id <- c("USGS-01435000", "USGS-05406360")
@@ -729,7 +783,7 @@ dir.create("specific_sites", showWarnings = FALSE)
 local_path <- download_stac(
   features = features,
   file_directory = "specific_sites", 
-  output_returned = "partition_folder")
+  output_returned = "directory")
 
 more_features <- search_stac(
     monitoring_location_id = c("USGS-05429120", "USGS-05406457"),
@@ -738,7 +792,7 @@ more_features <- search_stac(
 more_local_path <- download_stac(
   features = more_features,
   file_directory = "specific_sites", 
-  output_returned = "partition_folder")
+  output_returned = "directory")
 
 local_path
 #> [1] "specific_sites/daily"
@@ -767,10 +821,10 @@ That means you cannot use the "partition_folder" output to get just the data fro
 ```
 Warning message:
 In download_stac(features = more_features, file_directory = "specific_sites") :
-  Files already existed within: specific_sites/daily
+  Files already exist within: specific_sites/daily
 ```
 
-You can however use the "targets" output to do that:
+You can however use the "files" output to do that:
 
 ```{r targetsTwo, eval=FALSE}
 
@@ -785,7 +839,7 @@ dir.create("specific_sites_2", showWarnings = FALSE)
 local_path <- download_stac(
   features = features,
   file_directory = "specific_sites_2", 
-  output_returned = "targets")
+  output_returned = "files")
 
 more_features <- search_stac(
     monitoring_location_id = c("USGS-05429120", "USGS-05406457"),
@@ -794,7 +848,7 @@ more_features <- search_stac(
 more_local_path <- download_stac(
   features = more_features,
   file_directory = "specific_sites_2", 
-  output_returned = "targets")
+  output_returned = "files")
 
 local_path
 #> [1] "specific_sites_2/daily/monitoring_location_id=USGS-05406360/data.parquet"
@@ -857,7 +911,7 @@ features_current <- lapply(features_nyc, function(f) {
 download_path <- download_stac(
   features = features_current,
   file_directory = "nyc",
-  output_returned = "partition_folder",
+  output_returned = "directory",
   showWarnings = FALSE # we expect the folder to already exist
 )
 ```
@@ -901,15 +955,18 @@ df_site <- nyc_tbl |>
   fix_continuous_overlap()
 
 DBI::dbDisconnect(con)
+range(df_site$time)
+```
+
+```
+[1] "2007-10-01 05:00:00 UTC" "2026-12-01 04:30:00 UTC"
 ```
 
 Over time, data moves from "current" to "historical". If you only refresh "current", the local `historical.parquet` gets out of date, and a gap opens up once the data you have in "historical" ends more than approximately 150 days ago. Re-download the full set of assets (using the original `features_nyc`) every so often to close that gap.
 
-
-
 ### Re-partition Examples
 
-The sweet spot of Hive-partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universally smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name.
+The sweet spot of Hive-partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universally smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name. In this example, 
 
 Note: in this example, we call `read_waterdata_combined_meta` before `search_stac`. The reason for that is we are looking for sites that specifically have parameter_code = "00060" and statistic_id = "00003". The `search_stac` doesn't have those filter options - in general the filtering options in `search_stac` assume you are exclusively interested in the full period of record and full set of data for a monitoring location. So running `read_waterdata_combined_meta` and using that result in `search_stac` is a handy technique to reduce the number of sites returned based on parameters that are not available in the `search_stac` function.
 
@@ -953,10 +1010,10 @@ register_data <- open_stac_parquet(features = dwnlwd,
   filter(time_series_id %in% sites$combined_meta_id) |> 
   left_join(sites |> 
               select(monitoring_location_id, state_name),
-            by = "monitoring_location_id",
+            by = "monitoring_location_id", 
 #copy = "inline" is OK if sites df is smallish, 
 # if it's bigger use copy = "temp-table":
-            copy = "inline") |>   
+            copy = "inline") |>
   duckdb::duckdb_register(conn = con_1, name = "state_partitions")
 
 dir.create("state_discharge", showWarnings = FALSE)
@@ -974,9 +1031,11 @@ DBI::dbDisconnect(con_1, shutdown = TRUE)
 
 Take time to think about how you plan to access/analyze your large data sets, and use that information to re-partition the data to maximize efficiency.
 
+If you pull a LOT of data, eventually even this workflow will exceed memory limits even using DuckDB or Arrow. The example above gave the error "Out of Memory Error: Allocation failure" when run with continuous data. Splitting the re-partitioning into more manageable chunks or other techniques will be needed in those situations.
+
 ### `targets` Workflow
 
-You can also use these functions in a (targets)[https://books.ropensci.org/targets/] workflow. Here is an example of a _targets.R file that could be used. In this example, we first find all the daily mean discharge in Alaska. In the `download_stac` function, we then set the argument `output_returned = "targets"`, the result of that function will be a vector for the full path for all of the downloaded files. Finally, the last target "modeled_data" creates a dynamic branch for each downloaded file. In this very simple example, we run a linear regression to demonstrate how a targets workflow might be used to model a large batch of data:
+You can also use these functions in a [targets](https://books.ropensci.org/targets/) workflow. Here is an example of a _targets.R file that could be used. In this example, we first find all the daily mean discharge in Alaska. In the `download_stac` function, we then set the argument `output_returned = "files"`, the result of that function will be a vector for the full path for all of the downloaded files. Finally, the last target "modeled_data" creates a dynamic branch for each downloaded file. In this very simple example, we run a linear regression to demonstrate how a targets workflow might be used to model a large batch of data:
 
 ```{r target, eval=FALSE}
 library(targets)
@@ -1028,7 +1087,7 @@ list(
     command = download_stac(
       site_features,
       file_directory = here("pqts"),
-      output_returned = "targets"
+      output_returned = "files"
     )
   ),
   # A dynamic branch based on the individual files in dwnlwd
