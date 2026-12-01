@@ -44,7 +44,7 @@ The request limits for STAC are much higher than OGC. However, the STAC requests
 
 # Classic Workflow
 
-The new functions are `read_waterdata_continous_por` and `read_waterdata_daily_por`. The "por" stands for period of record. These functions are especially efficient when you want data spanning the full period of record. These functions are for users who want to pull a "reasonable" amount of data into their R environment. 
+The new functions are `read_waterdata_continous_por` and `read_waterdata_daily_por`. The "por" stands for period of record. These functions are especially efficient when you want data spanning the full period of record. These functions are for users who want to pull a "reasonable" amount of data into their R environment. We'll get into what a "reasonable" amount is below. 
 
 
 ## read_waterdata_continuous_por
