@@ -890,7 +890,7 @@ DBI::dbDisconnect(con_1, shutdown = TRUE)
 
 Take time to think about how you plan to access/analyze your large data sets, and use that information to re-partition the data to maximize efficiency.
 
-### Target Workflow
+### `targets` Workflow
 
 You can also use these functions in a (targets)[https://books.ropensci.org/targets/] workflow. Here is an example of a _targets.R file that could be used. In this example, we first find all the daily mean discharge in Alaska. In the `download_stac` function, we then set the argument `output_returned = "targets"`, the result of that function will be a vector for the full path for all of the downloaded files. Finally, the last target "modeled_data" creates a dynamic branch for each downloaded file. In this very simple example, we run a linear regression to demonstrate how a targets workflow might be used to model a large batch of data:
 
