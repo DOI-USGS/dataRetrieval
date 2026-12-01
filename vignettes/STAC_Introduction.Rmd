@@ -339,7 +339,7 @@ nyc/
     └── ...
 ```
 
-Because the partition key is encoded in the folder names, DuckDB (and Arrow) can efficiently skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
+Why create hive-partitioned folders for each monitoring location's data? It saves time and computing power the next time you access your downloaded data by monitoring location. Because the partition key is encoded in the folder names, DuckDB (and Arrow) can efficiently skip folders that don't match a filter on `monitoring_location_id`, so only the relevant files are read.
 
 
 ### Lazy Tibble
