@@ -273,6 +273,8 @@ df <- data_tbl |> dplyr::collect()
 
 ```
 
+Note that once you "collect" your desired data and it is loaded into memory, it becomes a regular, non-lazy tibble that is subject to the limitations of your computer set up. 
+
 There are many cool things to explore with a lazy tibble. Once you are done with your analysis, close the connection:
 
 ```{r close, eval=FALSE}
