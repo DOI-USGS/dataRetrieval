@@ -34,7 +34,7 @@ There are two main pathways to take advantage of this new STAC service:
 
 2. **Flexible workflow**: functions that give users search, download, and open STAC data.
 
-Before you start exploring the new functions, we recommend requesting a **NEW** USGS API token from here: <https://api.waterdata.usgs.gov/signup/>, and saving it as "STAC_USGS_PAT" in your .Renviorn (perhaps using `usethis::edit_r_environ()`).
+Before you start exploring the new functions, we recommend requesting a **NEW** USGS API token from here: <https://api.waterdata.usgs.gov/signup/>, and saving it as "STAC_USGS_PAT" in your .Renviron (perhaps using `usethis::edit_r_environ()`).
 
 ```
 STAC_USGS_PAT = "my_new_token"
