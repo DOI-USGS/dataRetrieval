@@ -462,7 +462,7 @@ DBI::dbDisconnect(con_dane)
 
 ### DuckDB SQL
 
-If you prefer SQL to `dplyr`, you can send raw SQL strings to DuckDB with `DBI::dbGetQuery` (returns a data frame) and `DBI::dbExecute` (runs a statement and returns the number of affected rows). DuckDB's `read_parquet` function reads the downloaded files directly, and the `**` wildcard matches every partition folder.
+If you prefer SQL to `dplyr`, you can send raw SQL strings to DuckDB with `DBI::dbGetQuery` (returns a data frame) and `DBI::dbExecute` (runs a statement and returns the number of affected rows). DuckDB's `read_parquet` function reads the downloaded files directly, and the `**` wildcard matches every partition folder. Let's calculate the total number of rows summed across all of our continuous parquet files.
 
 ```{r sqlCon, eval=FALSE}
 con_sql <- initial_connection()
