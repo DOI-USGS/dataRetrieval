@@ -80,7 +80,7 @@ download_stac <- function(
     unique_folders <- file.path(file_directory, collections)
     for (i in unique_folders) {
       if (length(list.dirs(i)) > 0) {
-        warning("Files already existed within: ", i)
+        warning("Files already exist within: ", i)
       }
     }
   }
