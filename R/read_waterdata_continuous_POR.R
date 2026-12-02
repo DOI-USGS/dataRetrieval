@@ -22,8 +22,7 @@
 #' vector structured: c(xmin,ymin,xmax,ymax).
 #' Another way to think of it is c(Western-most longitude,
 #' Southern-most latitude, Eastern-most longitude, Northern-most longitude).
-#' @param start_time Earliest time returned
-#' @param end_time Latest time returned
+#' @param time `r get_ogc_params("continuous")$time`
 #' @param \dots Not used.
 #' @param site_limits Set a limit to how many sites will be returned
 #' from the STAC search.
@@ -64,7 +63,7 @@
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360"),
 #' #     parameter_code = c("00060", "00065"),
-#' #     start_time = as.POSIXct("2015-01-01", tz = "UTC")
+#' #     time = c("2015-01-01", NA)
 #' # )
 #' # nrow(df_4)
 #' # range(df_4$time)
@@ -73,7 +72,7 @@
 #' # df_huc <- read_waterdata_continuous_por(
 #' #     hydrologic_unit_code = "0709000214",
 #' #     parameter_code = "00060",
-#' #     start_time = as.POSIXct("2020-01-01", tz = "UTC")
+#' #     time = c("2020-01-01", NA)
 #' # )
 #' # nrow(df_huc)
 #'
@@ -88,8 +87,7 @@ read_waterdata_continuous_por <- function(
   bbox = NA,
   time_series_id = NA_character_,
   parameter_code = NA_character_,
-  start_time = NA_character_,
-  end_time = NA_character_,
+  time = NA_character_,
   approval_status = NA_character_,
   ...,
   site_limits = 100,
@@ -122,11 +120,12 @@ filter_stac <- function(
   df_out,
   parameter_code,
   time_series_id,
-  start_time,
-  end_time,
+  time,
   approval_status,
   statistic_id
 ) {
+  start_end <- get_start_end(time)
+
   if (!all(is.na(parameter_code))) {
     df_out <- df_out |>
       dplyr::filter(.data$parameter_code %in% !!parameter_code)
@@ -137,14 +136,27 @@ filter_stac <- function(
       dplyr::filter(.data$time_series_id %in% !!time_series_id)
   }
 
-  if (!all(is.na(start_time))) {
-    df_out <- df_out |>
-      dplyr::filter(.data$time >= !!start_time)
-  }
+  if (!all(is.na(start_end))) {
+    if (length(start_end) == 1) {
+      if (!is.na(start_end)) {
+        df_out <- df_out |>
+          dplyr::filter(.data$time == !!start_end)
+      }
+    } else {
+      if ("start" %in% names(start_end)) {
+        if (!is.na(start_end[["start"]])) {
+          df_out <- df_out |>
+            dplyr::filter(.data$time >= !!start_end[["start"]])
+        }
+      }
 
-  if (!all(is.na(end_time))) {
-    df_out <- df_out |>
-      dplyr::filter(.data$time <= !!end_time)
+      if ("end" %in% names(start_end)) {
+        if (!is.na(start_end[["end"]])) {
+          df_out <- df_out |>
+            dplyr::filter(.data$time <= !!start_end[["end"]])
+        }
+      }
+    }
   }
 
   if (!all(is.na(approval_status))) {
@@ -237,5 +249,53 @@ check_memory <- function(n_rows_expected, memory_MB_limit, ncol) {
     stop(
       "Increase the memory_MB_limit parameter to allow this query to be loaded."
     )
+  }
+}
+
+#' @noRd
+#' @examples
+#' time = "2010-01-01/2020-01-01"
+#' get_start_end(time)
+#' time = "../2020-01-01"
+#' get_start_end(time)
+#' time = "2020-01-01/.."
+#' get_start_end(time)
+#' get_start_end(c("2010-01-01", "2020-01-01"), date = TRUE)
+#' get_start_end(c(NA, "2020-01-01"), date = TRUE)
+#' get_start_end(c("2010-01-01", NA))
+#' get_start_end(c("2010-01-01"))
+#' get_start_end("../..")
+#' get_start_end("P7D")
+get_start_end <- function(time, date = FALSE) {
+  if (any(grepl("P", time, ignore.case = TRUE))) {
+    stop("Periods not supported in STAC")
+  }
+  time_str <- format_api_dates(time, date = date)
+  time_split <- strsplit(time_str, split = "\\/")[[1]]
+  time_split[time_split == ".."] <- NA
+
+  if (length(time_split) == 2) {
+    if (all(is.na(time_split))) {
+      return(NA)
+    } else {
+      start_datetime <- sprintf("../%s", (as.Date(time_split[2]) + 1))
+      end_datetime <- sprintf("%s/..", (as.Date(time_split[1]) - 1))
+
+      start_datetime[start_datetime == "../NA"] <- NA
+      end_datetime[end_datetime == "NA/.."] <- NA
+
+      return(list(
+        start = time_split[1],
+        end = time_split[2],
+        start_search = start_datetime,
+        end_search = end_datetime
+      ))
+    }
+  } else if (length(time_split) == 1) {
+    return(time_split)
+  } else if (length(time_split) == 0) {
+    return(NA)
+  } else {
+    stop("Unknown time.")
   }
 }

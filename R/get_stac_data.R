@@ -83,8 +83,7 @@ split_stac_args <- function(args, collections) {
   non_stac_args <- list(
     parameter_code = args[["parameter_code"]],
     time_series_id = args[["time_series_id"]],
-    start_time = args[["start_time"]],
-    end_time = args[["end_time"]],
+    time = args[["time"]],
     approval_status = args[["approval_status"]],
     statistic_id = args[["statistic_id"]]
   )

@@ -27,6 +27,8 @@ search_stac(
   aquifer_code = NA_character_,
   national_aquifer_code = NA_character_,
   aquifer_type_code = NA_character_,
+  end_datetime = NA_character_,
+  start_datetime = NA_character_,
   ...,
   collections = c("daily", "continuous", "ratings"),
   bbox = NA,
@@ -99,6 +101,11 @@ Not available for the "ratings" collection}
 \item{aquifer_type_code}{Describes the confinement status of an aquifer at the monitoring location. A confined aquifer is an aquifer below the land surface that is saturated with water. A water table--or unconfined--aquifer is an aquifer whose upper water surface (water table) is at atmospheric pressure, and thus is able to rise and fall.
 Not available for the "ratings" collection}
 
+\item{end_datetime}{End of the site's period of record for this collection (ISO 8601, UTC)
+Not available for the "ratings" collection}
+
+\item{start_datetime}{Start of the site's period of record for this collection (ISO 8601, UTC)}
+
 \item{\dots}{Additional arguments.}
 
 \item{collections}{Could be "daily", "continuous", "ratings".}
@@ -140,7 +147,7 @@ features_county <- search_stac(
     county_name = "Dane County",
     state_name = "Wisconsin",
     site_type = "Stream",
-    #start_datetime = c(NA, "2000-01-01"), # starts before 2000
+    start_datetime = c(NA, "2000-01-01"), # starts before 2000
     end_datetime = c("2026-01-01", NA), # ends after 2026
     collections = "daily"
 )

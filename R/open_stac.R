@@ -240,8 +240,7 @@ add_non_stac_search <- function(
   bbox = NA,
   time_series_id = NA_character_,
   parameter_code = NA_character_,
-  start_time = NA_character_,
-  end_time = NA_character_,
+  time = NA_character_,
   approval_status = NA_character_,
   statistic_id = NA_character_,
   site_limits = 1000,
@@ -249,7 +248,9 @@ add_non_stac_search <- function(
   collection = NA_character_,
   ...
 ) {
-  ts_meta <- read_waterdata_combined_meta(
+  start_end <- get_start_end(time)
+
+  non_stac_args <- list(
     monitoring_location_id = monitoring_location_id,
     county_name = county_name,
     state_name = state_name,
@@ -262,6 +263,20 @@ add_non_stac_search <- function(
     statistic_id = statistic_id,
     data_type = data_type
   )
+
+  if ("start_search" %in% names(start_end)) {
+    if (!is.na(start_end[["start_search"]])) {
+      non_stac_args[["begin"]] <- start_end[["start_search"]]
+    }
+  }
+
+  if ("end_search" %in% names(start_end)) {
+    if (!is.na(start_end[["end_search"]])) {
+      non_stac_args[["end"]] <- start_end[["end_search"]]
+    }
+  }
+
+  ts_meta <- do.call(what = read_waterdata_combined_meta, args = non_stac_args)
 
   if (length(unique(ts_meta$monitoring_location_id)) > site_limits) {
     stop("Unique monitoring_location_id exceed site_limits")

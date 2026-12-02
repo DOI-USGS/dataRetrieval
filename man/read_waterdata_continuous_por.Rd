@@ -14,8 +14,7 @@ read_waterdata_continuous_por(
   bbox = NA,
   time_series_id = NA_character_,
   parameter_code = NA_character_,
-  start_time = NA_character_,
-  end_time = NA_character_,
+  time = NA_character_,
   approval_status = NA_character_,
   ...,
   site_limits = 100,
@@ -51,9 +50,16 @@ Multiple time_series_ids can be requested as a character vector.}
 
 Multiple parameter_codes can be requested as a character vector.}
 
-\item{start_time}{Earliest time returned}
+\item{time}{The date an observation represents. You can query this field using date-times or intervals, adhering to RFC 3339, or using ISO 8601 duration objects. Intervals may be bounded or half-bounded (double-dots at start or end).
+Examples:
+\itemize{
+\item A date-time: "2018-02-12T23:20:50Z"
+\item A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"
+\item Half-bounded intervals: "2018-02-12T00:00:00Z/.." or "../2018-03-18T12:31:12Z"
+\item Duration objects: "P1M" for data from the past month or "PT36H" for the last 36 hours
+}
 
-\item{end_time}{Latest time returned}
+Only features that have a \code{time} that intersects the value of datetime are selected. If a feature has multiple temporal properties, it is the decision of the server whether only a single temporal property is used to determine the extent or all relevant temporal properties.}
 
 \item{approval_status}{Some of the data that you have obtained from this U.S. Geological Survey database may not have received Director's approval.  Any such data values are qualified as provisional and are subject to revision.  Provisional data are released on the condition that neither the USGS nor the United States Government may be held liable for any damages resulting from its use. This field reflects the approval status of each record, and is either "Approved", meaining processing review has been completed and the data is approved for publication, or "Provisional" and subject to revision. For more information about provisional data, go to \url{https://waterdata.usgs.gov/provisional-data-statement/}.}
 
@@ -103,7 +109,7 @@ nrow(df)
 #     monitoring_location_id = c("USGS-01435000",
 #                                "USGS-05406360"),
 #     parameter_code = c("00060", "00065"),
-#     start_time = as.POSIXct("2015-01-01", tz = "UTC")
+#     time = c("2015-01-01", NA)
 # )
 # nrow(df_4)
 # range(df_4$time)
@@ -112,7 +118,7 @@ nrow(df)
 # df_huc <- read_waterdata_continuous_por(
 #     hydrologic_unit_code = "0709000214",
 #     parameter_code = "00060",
-#     start_time = as.POSIXct("2020-01-01", tz = "UTC")
+#     time = c("2020-01-01", NA)
 # )
 # nrow(df_huc)
 

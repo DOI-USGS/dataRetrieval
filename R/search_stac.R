@@ -49,6 +49,9 @@
 #' Not available for the "ratings" collection
 #' @param aquifer_type_code `r get_ogc_params("continuous", base = "STAC")[["aquifer_type_code"]]`
 #' Not available for the "ratings" collection
+#' @param start_datetime `r get_ogc_params("continuous", base = "STAC")[["start_datetime"]]`
+#' @param end_datetime `r get_ogc_params("continuous", base = "STAC")[["end_datetime"]]`
+#' Not available for the "ratings" collection
 #' @param \dots Additional arguments.
 #' @param collections Could be "daily", "continuous", "ratings".
 #' @param limit description
@@ -74,7 +77,7 @@
 #'     county_name = "Dane County",
 #'     state_name = "Wisconsin",
 #'     site_type = "Stream",
-#'     #start_datetime = c(NA, "2000-01-01"), # starts before 2000
+#'     start_datetime = c(NA, "2000-01-01"), # starts before 2000
 #'     end_datetime = c("2026-01-01", NA), # ends after 2026
 #'     collections = "daily"
 #' )
@@ -124,6 +127,8 @@ search_stac <- function(
   aquifer_code = NA_character_,
   national_aquifer_code = NA_character_,
   aquifer_type_code = NA_character_,
+  end_datetime = NA_character_,
+  start_datetime = NA_character_,
   ...,
   collections = c("daily", "continuous", "ratings"),
   bbox = NA,

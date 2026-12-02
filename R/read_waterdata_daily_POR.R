@@ -24,8 +24,7 @@
 #' vector structured: c(xmin,ymin,xmax,ymax).
 #' Another way to think of it is c(Western-most longitude,
 #' Southern-most latitude, Eastern-most longitude, Northern-most longitude).
-#' @param start_time Earliest time returned
-#' @param end_time Latest time returned
+#' @param time `r get_ogc_params("daily")$time`
 #' @param \dots Not used.
 #' @param site_limits Set a limit to how many sites will be returned
 #' @param memory_MB_limit If the returned data is roughly bigger than
@@ -65,7 +64,7 @@
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360"),
 #' #     parameter_code = c("00060", "00065"),
-#' #     start_time = as.POSIXct("1960-01-01", tz = "UTC"),
+#' #     time = c("1960-01-01", "2010-01-01"),
 #' #     approval_status = "Approved"
 #' # )
 #' # nrow(df_4)
@@ -93,8 +92,7 @@ read_waterdata_daily_por <- function(
   bbox = NA,
   time_series_id = NA_character_,
   parameter_code = NA_character_,
-  start_time = NA_character_,
-  end_time = NA_character_,
+  time = NA_character_,
   approval_status = NA_character_,
   statistic_id = NA_character_,
   ...,
