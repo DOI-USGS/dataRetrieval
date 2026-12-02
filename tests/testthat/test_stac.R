@@ -101,7 +101,11 @@ make_stac_fixture <- function(dir, id = "USGS-00000001") {
     continuous = continuous,
     daily = daily,
     lookup = lookup,
-    files = list(historical = hist_file, current = curr_file, daily = daily_file)
+    files = list(
+      historical = hist_file,
+      current = curr_file,
+      daily = daily_file
+    )
   )
 }
 
@@ -200,7 +204,11 @@ test_that("search_stac builds the expected request", {
   url <- utils::URLdecode(captured$url)
   expect_true(grepl("/search", url, fixed = TRUE))
   expect_true(grepl("collections=daily", url, fixed = TRUE))
-  expect_true(grepl("monitoring_location_id = 'USGS-01435000'", url, fixed = TRUE))
+  expect_true(grepl(
+    "monitoring_location_id = 'USGS-01435000'",
+    url,
+    fixed = TRUE
+  ))
   expect_true(grepl("limit=", url, fixed = TRUE))
 })
 
@@ -627,7 +635,10 @@ test_that("get_all_hrefs finds nested hrefs", {
     ),
     list(data = list(href = "c.parquet"))
   )
-  expect_setequal(get_all_hrefs(assets), c("a.parquet", "b.parquet", "c.parquet"))
+  expect_setequal(
+    get_all_hrefs(assets),
+    c("a.parquet", "b.parquet", "c.parquet")
+  )
   expect_null(get_all_hrefs("not a list"))
 })
 
@@ -827,19 +838,23 @@ test_that("read_waterdata_continuous_por filters on parameter_code and time", {
   )
   expect_setequal(unique(df_both$parameter_code), c("00060", "00065"))
 
-  start <- as.POSIXct("2026-01-04", tz = "UTC")
+  # The fixture data covers 2026-01-01 through 2026-01-08, so the start
+  # date has to fall inside that range for the filter to drop anything.
+  start <- c("2026-01-04", NA)
+
   df_time <- read_waterdata_continuous_por(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00060",
-    start_time = start
+    time = start
   )
-  expect_true(all(df_time$time >= start))
-  expect_true(nrow(df_time) < nrow(df_pcode))
+  expect_true(all(df_time$time >= as.POSIXct(start[1], tz = "UTC")))
+  # Days 2026-01-04 through 2026-01-08:
+  expect_equal(nrow(df_time), 5)
 
   df_end <- read_waterdata_continuous_por(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00060",
-    end_time = as.POSIXct("2026-01-02", tz = "UTC")
+    time = c(NA, "2026-01-02")
   )
   expect_equal(nrow(df_end), 2)
 })
@@ -862,11 +877,11 @@ test_that("read_waterdata_daily_por returns period of record data", {
   df_filtered <- read_waterdata_daily_por(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00065",
-    start_time = as.POSIXct("2026-01-03", tz = "UTC"),
+    time = c("2026-01-03", NA),
     approval_status = "Approved"
   )
   expect_equal(unique(df_filtered$parameter_code), "00065")
-  expect_true(all(df_filtered$time >= as.POSIXct("2026-01-03", tz = "UTC")))
+  expect_true(all(df_filtered$time >= as.Date("2026-01-03")))
   expect_equal(nrow(df_filtered), 3)
 })
 
@@ -889,7 +904,10 @@ test_that("por functions enforce site_limits and memory_MB_limit", {
     "exceed site_limits"
   )
 
-  expect_error(check_memory(1e9, memory_MB_limit = 1, ncol = 10), "memory_MB_limit")
+  expect_error(
+    check_memory(1e9, memory_MB_limit = 1, ncol = 10),
+    "memory_MB_limit"
+  )
   expect_silent(check_memory(10, memory_MB_limit = 1000, ncol = 10))
 
   expect_error(
@@ -932,8 +950,7 @@ test_that("split_stac_args separates STAC and non-STAC arguments", {
     site_type_code = NA_character_,
     parameter_code = "00060",
     time_series_id = NA_character_,
-    start_time = NA_character_,
-    end_time = NA_character_,
+    time = NA_character_,
     approval_status = NA_character_,
     statistic_id = NA_character_
   )
@@ -1074,14 +1091,14 @@ test_that("read_waterdata_daily_por live examples work", {
   df <- read_waterdata_daily_por(
     monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
     parameter_code = c("00060", "00065"),
-    start_time = as.POSIXct("2020-01-01", tz = "UTC"),
+    time = c("2020-01-01", NA),
     approval_status = "Approved"
   )
 
   expect_true(nrow(df) > 0)
   expect_true(all(df$parameter_code %in% c("00060", "00065")))
   expect_true(all(df$approval_status == "Approved"))
-  expect_true(all(df$time >= as.POSIXct("2020-01-01", tz = "UTC")))
+  expect_true(all(df$time >= as.Date("2020-01-01")))
   expect_true(is.numeric(df$value))
 })
 
@@ -1094,12 +1111,12 @@ test_that("read_waterdata_continuous_por live examples work", {
   df <- read_waterdata_continuous_por(
     monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
     parameter_code = c("00060", "00065"),
-    start_time = as.POSIXct("2025-01-01", tz = "UTC")
+    time = c("2025-01-01", NA)
   )
 
   expect_true(nrow(df) > 0)
   expect_true(all(df$parameter_code %in% c("00060", "00065")))
-  expect_true(all(df$time >= as.POSIXct("2025-01-01", tz = "UTC")))
+  expect_true(all(df$time >= as.Date("2025-01-01")))
   expect_false(any(duplicated(df[, c("time_series_id", "time")])))
   expect_true(is.numeric(df$value))
 })

@@ -267,6 +267,10 @@ check_memory <- function(n_rows_expected, memory_MB_limit, ncol) {
 #' get_start_end("../..")
 #' get_start_end("P7D")
 get_start_end <- function(time, date = FALSE) {
+  if (all(is.na(time))) {
+    return(NA)
+  }
+
   if (any(grepl("P", time, ignore.case = TRUE))) {
     stop("Periods not supported in STAC")
   }
