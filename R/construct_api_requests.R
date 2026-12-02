@@ -654,7 +654,7 @@ add_api_token <- function(req, token = "OGC") {
   } else {
     token <- Sys.getenv("STAC_USGS_PAT")
 
-    if (token != "") {
+    if (token == "") {
       # fall back to API_USGS_PAT if STAC not set up:
       message(
         "Consider adding an STAC_USGS_PAT for STAC functions.
