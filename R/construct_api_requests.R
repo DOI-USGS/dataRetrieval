@@ -6,7 +6,7 @@
 #' @export
 #' @param service Which service available on <https://api.waterdata.usgs.gov/ogcapi/v0/>.
 #' @param output_id Name of id column to return
-#' @param ... Extra parameters from the specific services.
+#' @param \dots Extra parameters from the specific services.
 #' @param bbox Only features that have a geometry that intersects the bounding
 #' box are selected.The bounding box is provided as four or six numbers, depending
 #' on whether the coordinate reference system includes a vertical axis (height or
@@ -193,7 +193,7 @@ construct_api_requests <- function(
   post_params <- explode_post(post_list)
 
   # Should we do a POST?
-  POST = length(post_params) > 0
+  POST <- length(post_params) > 0
 
   if (POST) {
     baseURL <- baseURL |>
@@ -239,15 +239,18 @@ construct_api_requests <- function(
 #' request
 #' }
 base_url <- function(base = "OGC") {
-  match.arg(base, c("OGC", "NGWMN"))
+  match.arg(base, c("OGC", "NGWMN", "STAC"))
 
   if (base == "OGC") {
     baseURL <- httr2::request("https://api.waterdata.usgs.gov/ogcapi/") |>
       httr2::req_url_path_append(getOption("dataRetrieval.api_version"))
-  } else {
+  } else if (base == "NGWMN") {
     baseURL <- httr2::request(
       "https://api.waterdata.usgs.gov/ngwmn/ogcapi/"
     )
+  } else {
+    baseURL <- httr2::request("https://api.waterdata.usgs.gov/stac/") |>
+      httr2::req_url_path_append(getOption("dataRetrieval.api_version_stac"))
   }
 }
 
@@ -615,6 +618,8 @@ error_body <- function(resp) {
 #' user agents, and the X-Api-Key token if available.
 #'
 #' @param url_base httr2 request
+#' @param format Default is "json"
+#' @param token Either OGC or STAC depending on which token to use.
 #' @return list
 #' @noRd
 #' @examplesIf is_dataRetrieval_user()
@@ -627,7 +632,7 @@ error_body <- function(resp) {
 #' collect_request
 #' }
 #'
-basic_request <- function(url_base, format = "json") {
+basic_request <- function(url_base, format = "json", token = "OGC") {
   req <- url_base |>
     httr2::req_user_agent(default_ua()) |>
     httr2::req_headers(`Accept-Encoding` = c("compress", "gzip")) |>
@@ -636,13 +641,36 @@ basic_request <- function(url_base, format = "json") {
     httr2::req_retry(max_tries = 3, retry_on_failure = TRUE) |>
     httr2::req_timeout(seconds = 180)
 
-  req <- add_api_token(req)
+  req <- add_api_token(req, token = token)
 
   return(req)
 }
 
-add_api_token <- function(req) {
-  token <- Sys.getenv("API_USGS_PAT")
+# STAC key: STAC_USGS_PAT when set, otherwise API_USGS_PAT (with a once-per-session
+# nudge to get a separate key, so STAC traffic doesn't spend the OGC quota).
+stac_token <- function() {
+  token <- Sys.getenv("STAC_USGS_PAT")
+  if (token == "") {
+    rlang::inform(
+      "Consider adding an STAC_USGS_PAT for STAC functions.
+See: https://api.waterdata.usgs.gov/signup",
+      .frequency = "once",
+      .frequency_id = "dataRetrieval_stac_pat"
+    )
+    token <- Sys.getenv("API_USGS_PAT")
+  }
+  token
+}
+
+add_api_token <- function(req, token = "OGC") {
+  match.arg(token, c("OGC", "STAC"), several.ok = FALSE)
+
+  if (token == "OGC") {
+    token <- Sys.getenv("API_USGS_PAT")
+  } else {
+    token <- stac_token()
+  }
+
   if (token != "") {
     req <- req |>
       httr2::req_headers_redacted(`X-Api-Key` = token)
@@ -661,4 +689,13 @@ time_periods <- c(
   "end_utc",
   "revision_created",
   "revision_modified"
+)
+
+numeric_columns <- c(
+  "value",
+  "drainage_area",
+  "contributing_drainage_area",
+  "altitude",
+  "hole_constructed_depth",
+  "well_constructed_depth"
 )

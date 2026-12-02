@@ -5,9 +5,15 @@
   dataRetrieval_version <- utils::packageVersion("dataRetrieval")
   token_message <- ""
   if (Sys.getenv("API_USGS_PAT") == "") {
-    token_message <- "\nConsider adding an API_USGS_PAT for new USGS functions.
+    token_message <- "\nConsider adding an API_USGS_PAT for USGS waterdata functions.
 See: https://api.waterdata.usgs.gov/signup"
   }
+
+  if (Sys.getenv("STAC_USGS_PAT") == "") {
+    token_message <- "\nConsider adding an STAC_USGS_PAT for STAC USGS functions.
+See: https://api.waterdata.usgs.gov/signup"
+  }
+
   packageStartupMessage(
     "dataRetrieval ",
     dataRetrieval_version,
@@ -211,13 +217,8 @@ NULL
 #   property_list[[service]] <- dataRetrieval:::get_properties_for_docs(service)
 # }
 #
-# num_cols <- c("value", "contributing_drainage_area", "drainage_area",
-#               #"altitude_accuracy",
-#               "well_construction_depth",
-#               "hole_construction_depth", "channel_flow", "channel_width",
-#               "channel_area", "channel_velocity", "channel_location_distance")
 #
 # save(countyCd, stateCd, parameterCdFile, pCodeToName,
-#      offsetLibrary, num_cols, property_list,
+#      offsetLibrary, property_list,
 #      file = "R/sysdata.rda", compress = "xz")
 # nolint end
