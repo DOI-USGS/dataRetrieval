@@ -980,7 +980,7 @@ Over time, data moves from "current" to "historical". If you only refresh "curre
 
 ### Re-partition Examples
 
-The sweet spot of Hive-partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universally smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name. In this example, 
+The sweet spot of Hive-partitioning is 100MB-1GB per individual parquet file. Too big or too little of files cause different kinds of bottlenecks. The individual monitoring_location_id files that come from the STAC service are almost universally smaller than this. Here is an example of how to take the monitoring_location_id partitioning, and re-partition it to state_name. 
 
 Note: in this example, we call `read_waterdata_combined_meta` before `search_stac`. The reason for that is we are looking for sites that specifically have parameter_code = "00060" and statistic_id = "00003". The `search_stac` doesn't have those filter options - in general the filtering options in `search_stac` assume you are exclusively interested in the full period of record and full set of data for a monitoring location. So running `read_waterdata_combined_meta` and using that result in `search_stac` is a handy technique to reduce the number of sites returned based on parameters that are not available in the `search_stac` function.
 
