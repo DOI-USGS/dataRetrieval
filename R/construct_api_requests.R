@@ -653,6 +653,15 @@ add_api_token <- function(req, token = "OGC") {
     token <- Sys.getenv("API_USGS_PAT")
   } else {
     token <- Sys.getenv("STAC_USGS_PAT")
+
+    if (token != "") {
+      # fall back to API_USGS_PAT if STAC not set up:
+      message(
+        "Consider adding an STAC_USGS_PAT for STAC functions.
+See: https://api.waterdata.usgs.gov/signup"
+      )
+      token <- Sys.getenv("API_USGS_PAT")
+    }
   }
 
   if (token != "") {

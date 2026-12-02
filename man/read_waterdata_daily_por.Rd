@@ -103,39 +103,42 @@ df <- read_waterdata_daily_por(
 nrow(df)
 
 # Multiple sites:
-df_2 <- read_waterdata_daily_por(
-    monitoring_location_id = c("USGS-01435000", "USGS-05406360")
-)
-nrow(df_2)
+# df_2 <- read_waterdata_daily_por(
+#     monitoring_location_id = c("USGS-01435000",
+#                                "USGS-05406360")
+# )
+# nrow(df_2)
 
 # Multiple sites, limited parameter_codes:
-df_3 <- read_waterdata_daily_por(
-    monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
-    parameter_code = c("00060", "00065")
-)
-nrow(df_3)
-range(df_3$time)
+# df_3 <- read_waterdata_daily_por(
+#     monitoring_location_id = c("USGS-01435000",
+#                                "USGS-05406360"),
+#     parameter_code = c("00060", "00065")
+# )
+# nrow(df_3)
+# range(df_3$time)
 
 # Multiple sites, limited parameter_codes, limited time:
-df_4 <- read_waterdata_daily_por(
-    monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
-    parameter_code = c("00060", "00065"),
-    start_time = as.POSIXct("1960-01-01", tz = "UTC"),
-    approval_status = "Approved"
-)
-nrow(df_4)
-range(df_4$time)
+# df_4 <- read_waterdata_daily_por(
+#     monitoring_location_id = c("USGS-01435000",
+#                                "USGS-05406360"),
+#     parameter_code = c("00060", "00065"),
+#     start_time = as.POSIXct("1960-01-01", tz = "UTC"),
+#     approval_status = "Approved"
+# )
+# nrow(df_4)
+# range(df_4$time)
 
 # HUCs
-df_huc <- read_waterdata_daily_por(
-    hydrologic_unit_code = "07090002",
-    parameter_code = "00060"
-)
+# df_huc <- read_waterdata_daily_por(
+#     hydrologic_unit_code = "07090002",
+#     parameter_code = "00060"
+# )
 
-df_ts_id <- read_waterdata_daily_por(
-    time_series_id = c("5dac1dd9ef6c404a86f98bf922badd36",
-                       "40ccf2569ec54edbbf1f0a1717be1ba1")
-)
+# df_ts_id <- read_waterdata_daily_por(
+#     time_series_id = c("5dac1dd9ef6c404a86f98bf922badd36",
+#                        "40ccf2569ec54edbbf1f0a1717be1ba1")
+# )
 
 }
 \dontshow{\}) # examplesIf}

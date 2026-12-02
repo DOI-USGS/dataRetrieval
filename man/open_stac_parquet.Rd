@@ -27,24 +27,26 @@ features <- search_stac(
 
 ###################################################
 # No download, no load: Returns lazy table
-con_1 <- initial_connection()
-data_tbl <- open_stac_parquet(features = features,
-                      con = con_1)
-head(data_tbl)
-dplyr::count(data_tbl)
+# con_1 <- initial_connection()
+# data_tbl <- open_stac_parquet(features = features,
+#                       con = con_1)
+# head(data_tbl)
+# dplyr::count(data_tbl)
 
-summarize_data <- data_tbl |>
-   dplyr::mutate(value = as.numeric(value)) |>
-   dplyr::summarize(count = dplyr::n(),
-                    start = min(time, na.rm = TRUE),
-                    end = max(time, na.rm = TRUE),
-                    max_val = max(value, na.rm = TRUE),
-                    .by = c(time_series_id, monitoring_location_id, parameter_code)) |>
-   dplyr::collect()
-
-summarize_data
-log_stac_limit()
-DBI::dbDisconnect(con_1)
+# summarize_data <- data_tbl |>
+#    dplyr::mutate(value = as.numeric(value)) |>
+#    dplyr::summarize(count = dplyr::n(),
+#                     start = min(time, na.rm = TRUE),
+#                     end = max(time, na.rm = TRUE),
+#                     max_val = max(value, na.rm = TRUE),
+#                     .by = c(time_series_id,
+#                             monitoring_location_id,
+#                             parameter_code)) |>
+#    dplyr::collect()
+#
+# summarize_data
+# log_stac_limit()
+# DBI::dbDisconnect(con_1)
 
 #########################################################
 # Download data locally, no load: Returns lazy table
@@ -55,15 +57,14 @@ local_path <- download_stac(
   features = features,
   file_directory = raw_data_store)
 
-con_2 <- initial_connection()
-
-data_tbl <- open_stac(features = local_path,
-                      con = con_2)
-head(data_tbl)
-log_stac_limit()
-
-DBI::dbDisconnect(con_2)
-
+# con_2 <- initial_connection()
+#
+# data_tbl <- open_stac(features = local_path,
+#                       con = con_2)
+# head(data_tbl)
+# log_stac_limit()
+#
+# DBI::dbDisconnect(con_2)
 
 }
 \dontshow{\}) # examplesIf}

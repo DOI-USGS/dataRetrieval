@@ -165,7 +165,7 @@ range(df_all$time)
 
 The "por" functions mirror the other read_waterdata functions by loading data directly into your R session. For large requests, you run the risk of maxing out your computer's internal memory (RAM), causing your computer to slow or outright freeze. So, what if you are asking for TONS of data?  There are 3 main functions that allow you to search, (optionally) download, and then lazily load the data. 
 
-What does it mean to "lazily load the data?" A connection is established to the data files (either pointed at a local download or the files in the cloud) using DuckDB. Data are not read into memory until explicitly requested using `dplyr::collect()` or similar. We will show a few examples of how the data can be explored with this connection without needing to load the entire dataset into memory. 
+What does it mean to "lazily load the data?" A connection is established to the data files (either pointed at a local download or the files in the cloud) using DuckDB. Data are not read into memory until explicitly requested using `dplyr::collect()` or similar. We will show a few examples of how the data can be explored with this connection without needing to load the entire data set into memory. 
 
 ## Search -> Open Lazy Tibble
 
@@ -181,6 +181,24 @@ features_county <- search_stac(
 ```
 
 The result of this function is a list with all the information that the next set of functions need to access the raw STAC files.
+
+You might notice that the filtering arguments in the `search_stac` function are based only on the site information, not the data that the site has collected. If you want to narrow down the sites based on the type of data they have, use the original `read_waterdata_combined_meta`. For example, the "features_county" object above returned 67 sites in Dane County, WI that were considered "Stream" sites. But those sites could have any kind of data, and maybe we only want daily orthophosphate (parameter_code = "00671"). We can reduce the number of sites from 67 to 11 by starting with the `read_waterdata_combined_meta` function:
+
+```{r search2}
+just_ortho <- read_waterdata_combined_meta(
+    county_name = "Dane County",
+    state_name = "Wisconsin",
+    site_type = "Stream",
+    data_type = "Daily values",
+    parameter_code = "00671"
+)
+
+ortho_stac <- search_stac(
+  monitoring_location_id = unique(just_ortho$monitoring_location_id),
+  collections = "daily"
+)
+
+```
 
 Next, we can use that list to create a lazy connection to the data in the cloud with the `open_stac_parquet` function. First, we need to create a connection. The function `initial_connection` establishes a generic DuckDB connection and adds your `STAC_USGS_PAT` token to the request headers. It is important to remember to close your connection when you are done using `DBI::dbDisconnect`. The `open_stac_parquet` call points this connection to the specific parquet files returned by `search_stac`.
 
