@@ -646,22 +646,29 @@ basic_request <- function(url_base, format = "json", token = "OGC") {
   return(req)
 }
 
+# STAC key: STAC_USGS_PAT when set, otherwise API_USGS_PAT (with a once-per-session
+# nudge to get a separate key, so STAC traffic doesn't spend the OGC quota).
+stac_token <- function() {
+  token <- Sys.getenv("STAC_USGS_PAT")
+  if (token == "") {
+    rlang::inform(
+      "Consider adding an STAC_USGS_PAT for STAC functions.
+See: https://api.waterdata.usgs.gov/signup",
+      .frequency = "once",
+      .frequency_id = "dataRetrieval_stac_pat"
+    )
+    token <- Sys.getenv("API_USGS_PAT")
+  }
+  token
+}
+
 add_api_token <- function(req, token = "OGC") {
   match.arg(token, c("OGC", "STAC"), several.ok = FALSE)
 
   if (token == "OGC") {
     token <- Sys.getenv("API_USGS_PAT")
   } else {
-    token <- Sys.getenv("STAC_USGS_PAT")
-
-    if (token == "") {
-      # fall back to API_USGS_PAT if STAC not set up:
-      message(
-        "Consider adding an STAC_USGS_PAT for STAC functions.
-See: https://api.waterdata.usgs.gov/signup"
-      )
-      token <- Sys.getenv("API_USGS_PAT")
-    }
+    token <- stac_token()
   }
 
   if (token != "") {

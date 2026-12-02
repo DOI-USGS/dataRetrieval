@@ -195,7 +195,9 @@ get_all_hrefs <- function(x) {
 
 #' Initialize connection using duckdb and USGS API token
 #'
-#' Uses DBI and duckdb to establish a connection with a STAC_USGS_PAT X-Api-Key.
+#' Uses DBI and duckdb to establish a connection with a STAC_USGS_PAT X-Api-Key
+#' (or API_USGS_PAT if STAC_USGS_PAT is not set). The key is only sent to
+#' api.waterdata.usgs.gov.
 #'
 #' @export
 #' @return Database connection
@@ -210,18 +212,18 @@ get_all_hrefs <- function(x) {
 initial_connection <- function() {
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = TRUE))
 
-  token <- Sys.getenv("STAC_USGS_PAT")
+  token <- stac_token()
   if (token != "") {
     DBI::dbExecute(con, "INSTALL httpfs; LOAD httpfs;")
-    extra_headers <- paste0(
-      "CREATE
-SECRET http_headers (
+    # Scope the key to the Water Data host so DuckDB doesn't send it to
+    # other hosts; double single quotes so the token can't break the SQL.
+    extra_headers <- sprintf(
+      "CREATE SECRET http_headers (
 TYPE http,
-EXTRA_HTTP_HEADERS MAP {
-  'X-Api-Key': '",
-      Sys.getenv("STAC_USGS_PAT"),
-      "'
-});"
+SCOPE 'https://api.waterdata.usgs.gov/',
+EXTRA_HTTP_HEADERS MAP {'X-Api-Key': '%s'}
+);",
+      gsub("'", "''", token, fixed = TRUE)
     )
 
     DBI::dbExecute(con, extra_headers)

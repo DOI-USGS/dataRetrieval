@@ -63,7 +63,9 @@ get_stac_data <- function(
   df_out_loaded$qualifier <- as.character(df_out_loaded$qualifier)
   df_out_loaded$value <- as.numeric(df_out_loaded$value)
 
-  log_stac_limit()
+  if (isTRUE(getOption("dataRetrieval.verbose"))) {
+    log_stac_limit()
+  }
 
   return(df_out_loaded)
 }
