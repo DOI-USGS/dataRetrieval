@@ -1,6 +1,7 @@
 dataRetrieval 2.7.28
 ===================
 * Introduction of STAC service.
+* STAC requests use STAC_USGS_PAT, falling back to API_USGS_PAT. The DuckDB key is scoped to api.waterdata.usgs.gov, and the STAC limit check only runs when `dataRetrieval.verbose` is TRUE (using a 1-byte range request).
 * Added ability to turn off retrieval messages with `options("dataRetrieval.verbose" = FALSE)`
 * read_waterdata_combined_meta gets the `q` parameter for full text search
 

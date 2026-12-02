@@ -1111,3 +1111,35 @@ test_that("log_stac_limit runs", {
 
   expect_no_error(log_stac_limit())
 })
+
+# ------------------------------------------------------------------------------
+# add_api_token(): STAC key selection (offline)
+# ------------------------------------------------------------------------------
+
+stac_key <- function(stac = "", api = "") {
+  old <- Sys.getenv(c("STAC_USGS_PAT", "API_USGS_PAT"), unset = NA)
+  on.exit({
+    for (nm in names(old)) {
+      if (is.na(old[[nm]])) {
+        Sys.unsetenv(nm)
+      } else {
+        do.call(Sys.setenv, as.list(old[nm]))
+      }
+    }
+  })
+  Sys.setenv(STAC_USGS_PAT = stac, API_USGS_PAT = api)
+  req <- add_api_token(httr2::request("https://example.com"), token = "STAC")
+  unname(unlist(httr2::req_get_headers(req, redacted = "reveal")["X-Api-Key"]))
+}
+
+test_that("STAC token prefers STAC_USGS_PAT", {
+  expect_equal(stac_key(stac = "stac-key", api = "api-key"), "stac-key")
+})
+
+test_that("STAC token falls back to API_USGS_PAT", {
+  expect_equal(stac_key(stac = "", api = "api-key"), "api-key")
+})
+
+test_that("STAC token sends no key when neither is set", {
+  expect_null(stac_key(stac = "", api = ""))
+})
