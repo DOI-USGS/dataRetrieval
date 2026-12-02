@@ -29,7 +29,7 @@
 #' from the STAC search.
 #' @param memory_MB_limit If the returned data is roughly bigger than this argument,
 #' then the function will error out. Increasing this value will allow bigger queries
-#' to be retrieved.
+#' to be retrieved. Default is 1024.
 #'
 #' @export
 #' @seealso [fix_continuous_overlap()]
@@ -93,7 +93,7 @@ read_waterdata_continuous_por <- function(
   approval_status = NA_character_,
   ...,
   site_limits = 100,
-  memory_MB_limit = 1000 #Stop if expected results exceed approximately 1 GB
+  memory_MB_limit = 1024
 ) {
   rlang::check_dots_empty()
 

@@ -21,20 +21,19 @@ library(duckdb)
 library(dplyr)
 ```
 
-A new data warehouse contains continuous and daily time series data as cloud-native Parquet files indexed via the USGS Water Data SpatioTemporal Asset Catalog (STAC) API. This new pathway makes it fast and easy to discover and download large amounts of water data.
+A new data warehouse contains continuous and daily time series data as cloud-native Parquet files indexed via the USGS Water Data SpatioTemporal Asset Catalog (STAC) API. This new pathway makes it fast and easy to discover and download large amounts of water data. Read the official USGS STAC documentation  [here](https://api.waterdata.usgs.gov/docs/stac/).
 
 The most authoritative, up-to-date version of a record can be retrieved from the OGC API services. OGC data are retrieved in the original "read_waterdata" functions. However, if you need lots of data, the new STAC functions are for you!
 
 The files on the STAC system do not necessarily have the latest available data. They get updated frequently, but there's no promise of when the files get refreshed. If needed, you can fill in more recent data using OGC data. 
 
-
 There are two main pathways to take advantage of this new STAC service:
 
 1. **Classic workflow**: functions that return all requested data into your R environment. Because it's so easy to request a LOT of data, care is needed to prevent running out of memory.
 
-2. **Flexible workflow**: functions that give users search, download, and open STAC data.
+2. **Flexible workflow**: functions that give users the ability to search, download, and open STAC data.
 
-Before you start exploring the new functions, we recommend requesting a **NEW** USGS API token from here: <https://api.waterdata.usgs.gov/signup/>, and saving it as "STAC_USGS_PAT" in your .Renviron (perhaps using `usethis::edit_r_environ()`).
+Before you start exploring the new functions, we recommend requesting a **NEW** USGS API token from here: <https://api.waterdata.usgs.gov/signup/>, and saving it as "STAC_USGS_PAT" in your .Renviron (perhaps using `usethis::edit_r_environ()`). Don't remove the "API_USGS_PAT" token though, both will be used. The idea is that the original "API_USGS_PAT" will be used when requesting OGC data, and the "STAC_USGS_PAT" will be used when requesting STAC data. **It is perfectly fine to request many different API keys using the same email.** 
 
 ```
 STAC_USGS_PAT = "my_new_token"
@@ -291,7 +290,7 @@ df <- data_tbl |> dplyr::collect()
 
 ```
 
-Note that once you "collect" your desired data and it is loaded into memory, it becomes a regular, non-lazy tibble that is subject to the limitations of your computer set up. 
+Note that once you `collect` your desired data and it is loaded into memory, it becomes a regular, non-lazy tibble that is subject to the limitations of your computer set up. 
 
 There are many cool things to explore with a lazy tibble. Once you are done with your analysis, close the connection:
 
@@ -727,29 +726,26 @@ Use `dplyr` verbs on the dataset to filter and summarize. The filter on `monitor
 
 ```{r arrowQuery, eval=FALSE}
 nyc_summary <- nyc_ds |>
-  filter(
-    monitoring_location_id == "USGS-01302020",
-    parameter_code == "00060"
-  ) |>
-  mutate(value = as.numeric(value)) |>
-  summarise(
+  dplyr::mutate(value = as.numeric(value)) |>
+  dplyr::summarise(
     min_val = min(value, na.rm = TRUE),
     mean_val = mean(value, na.rm = TRUE),
     max_val = max(value, na.rm = TRUE),
-    count = n()
+    count = dplyr::n(),
+    .by = c(monitoring_location_id, parameter_code)
   ) |>
-  collect()
+  dplyr::collect()
 ```
 
 To bring a subset into R as a data frame:
 
 ```{r arrowCollect, eval=FALSE}
 df_site <- nyc_ds |>
-  filter(
+  dplyr::filter(
     monitoring_location_id == "USGS-01302020",
     parameter_code == "00060"
   ) |>
-  collect()
+  dplyr::collect()
 ```
 
 ## Further Considerations

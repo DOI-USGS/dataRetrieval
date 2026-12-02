@@ -28,10 +28,10 @@
 #' @param end_time Latest time returned
 #' @param \dots Not used.
 #' @param site_limits Set a limit to how many sites will be returned
-#' @param memory_MB_limit If the returned data is roughly bigger than this argument,
-#' then the function will error out. Increasing this value will allow bigger queries
-#' to be retrieved.
-#' from the STAC search.
+#' @param memory_MB_limit If the returned data is roughly bigger than
+#' this argument, then the function will error out. Increasing this value
+#' will allow bigger queries to be retrieved from the STAC search.
+#' Default is 1024.
 #'
 #' @export
 #' @inherit read_waterdata_continuous details
@@ -99,7 +99,7 @@ read_waterdata_daily_por <- function(
   statistic_id = NA_character_,
   ...,
   site_limits = 1000,
-  memory_MB_limit = 1000
+  memory_MB_limit = 1024
 ) {
   rlang::check_dots_empty()
 
