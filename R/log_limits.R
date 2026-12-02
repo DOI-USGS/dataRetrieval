@@ -31,8 +31,10 @@ log_stac_limit <- function() {
 
   features <- httr2::resp_body_json(resp)[["features"]]
 
+  # Ask for one byte rather than downloading the whole file.
   resp2 <- httr2::request(features[[1]][["assets"]][["data"]][["href"]]) |>
     basic_request(token = "STAC") |>
+    httr2::req_headers(Range = "bytes=0-0") |>
     httr2::req_perform()
 
   header2_info <- httr2::resp_headers(resp2)
