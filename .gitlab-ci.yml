@@ -8,8 +8,8 @@ default:
     - chs-shared
 
 stages:
-  - build
   - build-package
+  - build
   - check
   - test
   - end
