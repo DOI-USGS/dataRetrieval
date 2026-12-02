@@ -20,7 +20,7 @@ read_waterdata_daily_por(
   statistic_id = NA_character_,
   ...,
   site_limits = 1000,
-  memory_MB_limit = 1000
+  memory_MB_limit = 1024
 )
 }
 \arguments{
@@ -66,10 +66,10 @@ Multiple statistic_ids can be requested as a character vector.}
 
 \item{site_limits}{Set a limit to how many sites will be returned}
 
-\item{memory_MB_limit}{If the returned data is roughly bigger than this argument,
-then the function will error out. Increasing this value will allow bigger queries
-to be retrieved.
-from the STAC search.}
+\item{memory_MB_limit}{If the returned data is roughly bigger than
+this argument, then the function will error out. Increasing this value
+will allow bigger queries to be retrieved from the STAC search.
+Default is 1024.}
 }
 \description{
 Using the STAC Water Data service, get full period of record
