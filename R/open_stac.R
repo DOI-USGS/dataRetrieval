@@ -110,28 +110,28 @@ open_stac_parquet <- function(
 #'
 #' ###################################################
 #' # No download, no load: Returns lazy table
-#' con_1 <- initial_connection()
-#' data_tbl <- count_data(features = features,
-#'                       con = con_1)
-#' data_tbl |> dplyr::collect()
-#' log_stac_limit()
-#' DBI::dbDisconnect(con_1)
+#' # con_1 <- initial_connection()
+#' # data_tbl <- count_data(features = features,
+#' #                       con = con_1)
+#' # data_tbl |> dplyr::collect()
+#' # log_stac_limit()
+#' # DBI::dbDisconnect(con_1)
 #'
 #' #########################################################
 #' # Download data locally, no load: Returns lazy table
-#' raw_data_store <- file.path(tempdir(), "test_1")
-#' dir.create(raw_data_store, showWarnings = FALSE)
-#'
-#' local_path <- download_stac_parquet(
-#'   features = features,
-#'   file_directory = raw_data_store)
-#'
-#' con_2 <- initial_connection()
-#'
-#' data_tbl <- count_data(features = local_path,
-#'                       con = con_2)
-#' data_tbl
-#' DBI::dbDisconnect(con_2)
+#' # raw_data_store <- file.path(tempdir(), "test_1")
+#' # dir.create(raw_data_store, showWarnings = FALSE)
+#' #
+#' # local_path <- download_stac(
+#' #   features = features,
+#' #   file_directory = raw_data_store)
+#' #
+#' # con_2 <- initial_connection()
+#' #
+#' # data_tbl <- count_data(features = local_path,
+#' #                       con = con_2)
+#' # data_tbl
+#' # DBI::dbDisconnect(con_2)
 #'
 #'
 #' }
