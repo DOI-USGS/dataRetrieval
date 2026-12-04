@@ -507,3 +507,64 @@ test_that("format_dates", {
     "2025-10-01/2026-02-02"
   )
 })
+
+test_that("format_api_dates errors on unconvertible values", {
+  msg <- "could not be converted"
+
+  # Typos and impossible dates must not silently become open ends
+  expect_error(
+    dataRetrieval:::format_api_dates(c("2021-01-01", "not a date")),
+    msg
+  )
+  expect_error(
+    dataRetrieval:::format_api_dates(c("2026-13-45", "2021-01-01")),
+    msg
+  )
+  expect_error(
+    dataRetrieval:::format_api_dates(c("2021-01-01", "garbage"), date = TRUE),
+    msg
+  )
+
+  # Inf is not a date, so it must not be passed through to the API
+  expect_error(dataRetrieval:::format_api_dates(c("2021-01-01", "Inf")), msg)
+  expect_error(dataRetrieval:::format_api_dates(c("-Inf", "2021-01-01")), msg)
+  expect_error(
+    dataRetrieval:::format_api_dates(c("2021-01-01", "Inf"), date = TRUE),
+    msg
+  )
+
+  # A single bad value must not return NA (which drops the time filter)
+  expect_error(dataRetrieval:::format_api_dates("garbage"), msg)
+  expect_error(dataRetrieval:::format_api_dates("garbage", date = TRUE), msg)
+
+  # The error names the offending value
+  expect_error(
+    dataRetrieval:::format_api_dates(c("2021-01-01", "wait a sec")),
+    "WAIT A SEC"
+  )
+
+  # Open ends still work with NA, "", and Date vectors containing NA
+  expect_equal(
+    dataRetrieval:::format_api_dates(c("2021-01-01", NA), date = TRUE),
+    "2021-01-01/.."
+  )
+  expect_equal(
+    dataRetrieval:::format_api_dates(c("", "2021-01-01"), date = TRUE),
+    "../2021-01-01"
+  )
+  expect_equal(
+    dataRetrieval:::format_api_dates(as.Date(c(NA, "2021-01-01")), date = TRUE),
+    "../2021-01-01"
+  )
+
+  # Single values, intervals, and durations still pass through
+  expect_equal(
+    dataRetrieval:::format_api_dates("2021-01-01", date = TRUE),
+    "2021-01-01"
+  )
+  expect_equal(
+    dataRetrieval:::format_api_dates("../2021-01-01"),
+    "../2021-01-01"
+  )
+  expect_equal(dataRetrieval:::format_api_dates("P1M"), "P1M")
+})
