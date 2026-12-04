@@ -1,3 +1,7 @@
+dataRetrieval 2.7.28
+===================
+* Time arguments that can't be converted to a date or date-time (for example `c("2026-10-01", "garbage")` or `c("2026-10-01", Inf)`) now return an informative error. Previously these were silently treated as open ends, sent to the API as-is, or dropped the time filter entirely. `NA` and `""` still mean an open end.
+
 dataRetrieval 2.7.27
 ===================
 * All NWIS functions will now error out by default. NWIS servers will be taken offline February 22nd, 2027. Use override_error = TRUE to temporarily override this error. 
