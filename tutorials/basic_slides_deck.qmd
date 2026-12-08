@@ -9,7 +9,7 @@ format:
     slide-number: true
     logo: hex_logo.png
     preview-links: auto
-title-slide-attributes: 
+title-slide-attributes:
   data-background-image: combo_hex.png
   data-background-size: 15%
   data-background-position: 2% 2%
@@ -18,7 +18,7 @@ engine: knitr
 knitr:
   opts_chunk:
     python.reticulate: TRUE
-editor_options: 
+editor_options:
   chunk_output_type: console
 execute:
   echo: true
@@ -109,7 +109,7 @@ The goal of these slides are to:
 - Introduce basic `dataretrieval` workflows (R and Python)
 
 - Introduce additional topics that often come up
-  
+
 
 ## Software Installation
 
@@ -247,9 +247,9 @@ help(waterdata.get_daily)
 **USGS Water Data APIs**
 
 - Continuous (e.g. 15-minute sensor data)
-  
+
 - Daily (e.g. mean from continuous)
-    
+
 - Monitoring Location Information
 
 - Time Series Information
@@ -262,7 +262,7 @@ help(waterdata.get_daily)
 
 ::: {.column width="50%"}
 **USGS Water Data APIs**
-   
+
 - Peak Flows
 
 - Rating Curves
@@ -270,7 +270,7 @@ help(waterdata.get_daily)
 - Discrete Water-Quality
 
 **Water Quality Portal (WQP) Data**
-  
+
 - Discrete water-quality data (USGS & others)
 
 :::
@@ -392,15 +392,15 @@ Each function returns a Tuple, containing a dataframe and a Metadata class.
 
 ::: {.panel-tabset}
 
-### Challenge 
+### Challenge
 
 1. Open your preferred IDE (RStudio, VSCode, PyCharm, etc) or Jupyter notebook
 
 2. Install packages if needed:
 
-  - R: `dataRetrieval`, `ggplot2`, `dplyr`, `leaflet` 
+  - R: `dataRetrieval`, `ggplot2`, `dplyr`, `leaflet`
 
-  - Python: `dataretrieval`, `matplotlib`, `geopandas`, `folium`, `seaborn` 
+  - Python: `dataretrieval`, `matplotlib`, `geopandas`, `folium`, `seaborn`
 
 3. Load `dataRetrieval` (R) / waterdata module in `dataretrieval` (Python)
 
@@ -441,7 +441,7 @@ help(waterdata.get_daily)
 
 :::
 
-## USGS Water Data API Token 
+## USGS Water Data API Token
 
 * The Water Data APIs limit how many queries a single IP address can make per hour
 
@@ -454,7 +454,7 @@ help(waterdata.get_daily)
   • You have exceeded your rate limit. Make sure you provided your API key from https://api.waterdata.usgs.gov/signup/, then either try again later or contact us at https://waterdata.usgs.gov/questions-comments/?referrerUrl=https://api.waterdata.usgs.gov for assistance.
 ```
 
-## USGS Water Data API Token 
+## USGS Water Data API Token
 
 1. Request a USGS Water Data API Token: <https://api.waterdata.usgs.gov/signup/>
 
@@ -462,7 +462,7 @@ help(waterdata.get_daily)
 
 3. Add it as environment variable
 
-4. Restart 
+4. Restart
 
 See next slide for a demonstration.
 
@@ -539,7 +539,7 @@ Your .env file should never be pushed to a public repository.
 
 1. Open Miniforge, Anaconda, etc.
 
-2. Activate enviornment
+2. Activate environment
 
 ```{bash}
 #| eval: false
@@ -555,7 +555,7 @@ conda activate flow_bootcamp
 conda env config vars set API_USGS_PAT="abc123"
 ```
 
-4. Reactivate enviornment
+4. Reactivate environment
 
 ```{bash}
 #| eval: false
@@ -563,7 +563,7 @@ conda env config vars set API_USGS_PAT="abc123"
 conda activate flow_bootcamp
 ```
 
-5. Open your enviornment (for example Jupyter), and test that it's there:
+5. Open your environment (for example Jupyter), and test that it's there:
 
 ```{python}
 #| eval: false
@@ -594,7 +594,7 @@ This is not ideal because you are hard-coding your personal access token in the 
 
 :::
 
-## Water Data APIs: Initial Tips 
+## Water Data APIs: Initial Tips
 
 Use your "tab" key!
 
@@ -621,11 +621,11 @@ Shift + Tab:
 
 :::
 
-## Water Data API Notes: Arguments 
+## Water Data API Notes: Arguments
 
-* When you look at the help file for the new functions, you’ll notice there are lots of possible inputs parameters. 
+* When you look at the help file for the new functions, you’ll notice there are lots of possible inputs parameters.
 
-* You **DO NOT** need to (and should not!) specify **all** of these parameters. 
+* You **DO NOT** need to (and should not!) specify **all** of these parameters.
 
 * However, also consider what happens if you leave too many things blank. What do you suppose will be returned here?
 
@@ -730,14 +730,14 @@ time = "PT12H"  # past hours
 
 ::::
 
-## Let's Go! 
+## Let's Go!
 
 * **Workflow 1**: Find Available Sites
 
 * **Workflow 2**: Find Available Data
 
 * Challenge 1
-  
+
 * **Workflow 3**: Get Latest Data
 
 * **Workflow 4**: Get All Data
@@ -907,7 +907,7 @@ leaflet(
 
 ### Python
 
-If you have `geopandas` installed, the function will return a GeoDataFrame with a geometry column containing the monitoring locations’ coordinates. You can use `gpd.explore()` to view your geometry coordinates on an interactive map. 
+If you have `geopandas` installed, the function will return a GeoDataFrame with a geometry column containing the monitoring locations’ coordinates. You can use `gpd.explore()` to view your geometry coordinates on an interactive map.
 
 ```{python}
 #| eval: false
@@ -927,7 +927,7 @@ site_info_refined.set_crs(crs="WGS84").explore(
 
 ## Workflow 2: Find Available Data
 
-Let's get all the time series in Dane County, WI with daily mean (statistic_id = "00003") discharge (parameter code = "00060") or temperature (parameter code = "00010"). 
+Let's get all the time series in Dane County, WI with daily mean (statistic_id = "00003") discharge (parameter code = "00060") or temperature (parameter code = "00010").
 
 ::: {.panel-tabset}
 
@@ -1047,7 +1047,7 @@ leaflet(
 
 ## Workflow 3: Get Latest Data {.smaller}
 
-Let's get the continuous discharge measurements in Dane County, WI (parameter code = "00060") that have measured data within the last 14 days. 
+Let's get the continuous discharge measurements in Dane County, WI (parameter code = "00060") that have measured data within the last 14 days.
 
 ::: {.panel-tabset}
 
@@ -1236,7 +1236,7 @@ graph.map(plt.plot, "time", "value").add_legend()
 
 4. Pick a USGS site that is interesting to you (maybe you are a kayaker, maybe you fish, maybe it's a local stream, maybe it's in an extreme flood/drought).
 
-5. Plot the daily mean discharge data for all time for the site you picked. 
+5. Plot the daily mean discharge data for all time for the site you picked.
 
 ::: footer
 
@@ -1283,13 +1283,13 @@ qw_data, md_qw = waterdata.get_samples(
 
 :::
 
-That's a LOT of columns returned. 
+That's a LOT of columns returned.
 
 ::: footer
 
 :::
 
-## USGS Samples Data Notes: Data Types and Profiles 
+## USGS Samples Data Notes: Data Types and Profiles
 
 ::: {.panel-tabset}
 
@@ -1383,7 +1383,7 @@ dt_me(df, escape = FALSE, paging = FALSE)
 - Contact:
   - Computational Tools Email: comptools@usgs.gov
 
-:::: footer 
+:::: footer
 
 ::: {style="font-size: 80%;"}
 
@@ -1391,4 +1391,3 @@ Any use of trade, firm, or product name is for descriptive purposes only and doe
 :::
 
 ::::
-
