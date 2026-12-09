@@ -54,13 +54,12 @@ samples_data <- read_waterdata_samples(
   activityStartDateLower = start_date,
   dataProfile = "fullphyschem")
 
-uv_data <- read_waterdata_continuous(monitoring_location_id = site_uv,
-                                     parameter_code =  c(pcode_uv),
-                                     time = c(start_date, end_date))
+uv_data <- read_waterdata_continuous_por(monitoring_location_id = site_uv)
+
 ```
 
 
-Next we'll clean up the discrete water quality data to make it easy to follow in this tutorial. 
+Next we'll clean up the data to make it easy to follow in this tutorial. 
 
 ```{r trimsamplesdata}
 samples_trim <- samples_data |> 
@@ -69,6 +68,12 @@ samples_trim <- samples_data |>
   select(samples_date = Activity_StartDateTime,
          val_samples = Result_Measure,
          det_txt = Result_ResultDetectionCondition)
+
+uv_data <- uv_data |> 
+  filter(parameter_code == pcode_uv,
+         time <= max(samples_trim$samples_date),
+         time >= min(samples_trim$samples_date))
+
 ```
 
 ```{r showsamplestrim, echo=FALSE}
