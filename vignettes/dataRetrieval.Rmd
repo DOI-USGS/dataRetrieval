@@ -2,7 +2,7 @@
 title: "Introduction to the dataRetrieval package"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 author: Laura A. DeCicco and Robert M. Hirsch
-output: 
+output:
   rmarkdown::html_vignette:
     toc: true
     number_sections: true
@@ -10,7 +10,7 @@ vignette: >
   %\VignetteIndexEntry{Introduction to the dataRetrieval package}
   \usepackage[utf8]{inputenc}
   %\VignetteEngine{knitr::rmarkdown}
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -30,7 +30,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-The `dataRetrieval` package was created to simplify the process of loading hydrologic data into the R environment. It is designed to retrieve the major data types of U.S. Geological Survey (USGS) hydrologic data that are available on the Web, as well as data from the Water Quality Portal (WQP), which currently houses water quality data from the Environmental Protection Agency (EPA), U.S. Department of Agriculture (USDA), and USGS. Direct USGS data is obtained from a service called the USGS Water Data API. 
+The `dataRetrieval` package was created to simplify the process of loading hydrologic data into the R environment. It is designed to retrieve the major data types of U.S. Geological Survey (USGS) hydrologic data that are available on the Web, as well as data from the Water Quality Portal (WQP), which currently houses water quality data from the Environmental Protection Agency (EPA), U.S. Department of Agriculture (USDA), and USGS. Direct USGS data is obtained from a service called the USGS Water Data API.
 
 For information on getting started in R and installing the package, see [Getting Started](#getting-started-in-r). Any use of trade, firm, or product names is for descriptive purposes only and does not imply endorsement by the U.S. Government.
 
@@ -62,7 +62,7 @@ Then save your token in your .Renviron file like this:
 API_USGS_PAT = "my_super_secret_token"
 ```
 
-You can use `usethis::edit_r_environ()` to edit find and open your .Renviron file. You will need to restart R for that variable to be recognized. 
+You can use `usethis::edit_r_environ()` to edit find and open your .Renviron file. You will need to restart R for that variable to be recognized.
 
 Table 1 describes the functions available in the `dataRetrieval` package.
 
@@ -151,9 +151,9 @@ The arguments `startDate` and `endDate` have defaults to request the maximum dat
 
 In this section we'll show how to get raw data into R. This data includes [site information](#site-information), measured [parameter information](#parameter-information), historical [daily values](#daily-data), [unit values](#unit-data) (which include real-time data but can also include other sensor data stored at regular time intervals), [groundwater level data](#groundwater-level-data), [peak flow data](#peak-flow-data), [rating curve data](#rating-curve-data),  [surface-water measurement data](#surface-water-measurement-data), [water use data](#water-use-data), and [statistics data](#statistics-data). The section [Embedded Metadata](#embedded-metadata) shows instructions for getting metadata that is attached to each returned data frame.
 
-The USGS organizes hydrologic data in a standard structure.  Streamgages are located throughout the United States, and each streamgage has a unique ID (referred in this document and throughout the `dataRetrieval` package as `siteNumber`).  Often (but not always), these ID's are 8 digits for surface-water sites and 15 digits for groundwater sites.  The first step to finding data is discovering this `siteNumber`. 
+The USGS organizes hydrologic data in a standard structure.  Streamgages are located throughout the United States, and each streamgage has a unique ID (referred in this document and throughout the `dataRetrieval` package as `siteNumber`).  Often (but not always), these ID's are 8 digits for surface-water sites and 15 digits for groundwater sites.  The first step to finding data is discovering this `siteNumber`.
 
-Once the `siteNumber` is known, the next required input for USGS data retrievals is the "parameter code".  This is a 5-digit code that specifies the measured parameter being requested.  For example, parameter code 00631 represents "Nitrate plus nitrite, water, filtered, milligrams per liter as nitrogen", with units of "mg/l as N". 
+Once the `siteNumber` is known, the next required input for USGS data retrievals is the "parameter code".  This is a 5-digit code that specifies the measured parameter being requested.  For example, parameter code 00631 represents "Nitrate plus nitrite, water, filtered, milligrams per liter as nitrogen", with units of "mg/l as N".
 
 Not every station will measure all parameters. A short list of commonly measured parameters is shown in Table 2.
 
@@ -176,9 +176,9 @@ kable(data.df,
 )
 ```
 
-Two output columns that may not be obvious are "srsname" and "casrn". Srsname stands for "Substance Registry Services". Casrn stands for "Chemical Abstracts Service (CAS) Registry Number". 
+Two output columns that may not be obvious are "srsname" and "casrn". Srsname stands for "Substance Registry Services". Casrn stands for "Chemical Abstracts Service (CAS) Registry Number".
 
-For unit values data (sensor data measured at regular time intervals such as 15 minutes or hourly), knowing the parameter code and `siteNumber` is enough to make a request for data.  For most variables that are measured on a continuous basis, the USGS also stores the historical data as daily values.  These daily values are statistical summaries of the continuous data, e.g. maximum, minimum, mean, or median. The different statistics are specified by a 5-digit statistics code.  
+For unit values data (sensor data measured at regular time intervals such as 15 minutes or hourly), knowing the parameter code and `siteNumber` is enough to make a request for data.  For most variables that are measured on a continuous basis, the USGS also stores the historical data as daily values.  These daily values are statistical summaries of the continuous data, e.g. maximum, minimum, mean, or median. The different statistics are specified by a 5-digit statistics code.
 
 Some common codes are shown in Table 3.
 
@@ -214,9 +214,9 @@ Site information is obtained from:
 
 ### read_waterdata_ts_meta
 
-To discover what time series data is available for a particular USGS site, including measured parameters, period of record, and number of samples (count), use the `read_waterdata_ts_meta` function. 
+To discover what time series data is available for a particular USGS site, including measured parameters, period of record, and number of samples (count), use the `read_waterdata_ts_meta` function.
 
-In the following example, we limit the retrieved data to only daily data. 
+In the following example, we limit the retrieved data to only daily data.
 
 
 ```{r getSiteExtended, echo=TRUE, eval=FALSE}
@@ -224,7 +224,7 @@ In the following example, we limit the retrieved data to only daily data.
 # This pulls out just the daily, mean data:
 
 dailyDataAvailable <- read_waterdata_ts_meta(
-  monitoring_location_id = siteNumbers, 
+  monitoring_location_id = siteNumbers,
   computation_period_identifier = "Daily",
   statistic_id = "00003"
 )
@@ -279,7 +279,7 @@ parameterINFO <- read_waterdata_parameter_codes(parameter_code = parameterCd)
 
 ## Daily Data
 
-To obtain daily records of USGS data, use the `read_waterdata_daily` function. 
+To obtain daily records of USGS data, use the `read_waterdata_daily` function.
 
 ```{r label=getNWISDaily, echo=TRUE, eval=FALSE}
 
@@ -290,11 +290,11 @@ startDate <- "2009-10-01"
 endDate <- "2012-09-30"
 
 discharge <- read_waterdata_daily(monitoring_location_id = siteNumber,
-                                  parameter_code = parameterCd, 
+                                  parameter_code = parameterCd,
                                   time = c(startDate, endDate))
 ```
 
-The column "time" in the returned data frame is automatically imported as a variable of class "Date" in R. 
+The column "time" in the returned data frame is automatically imported as a variable of class "Date" in R.
 
 Another example would be a request for mean and maximum daily temperature and discharge in early 2012:
 
@@ -306,7 +306,7 @@ startDate <- "2012-01-01"
 endDate <- "2012-05-01"
 
 temperatureAndFlow <- read_waterdata_daily(monitoring_location_id = siteNumber,
-                                  parameter_code = parameterCd, 
+                                  parameter_code = parameterCd,
                                   statistic_id = statCd,
                                   time = c(startDate, endDate))
 ```
@@ -331,7 +331,7 @@ flow <- temperatureAndFlow[temperatureAndFlow$parameter_code == "00060",]
 par(mar = c(5, 5, 5, 5)) # sets the size of the plot window
 
 plot(temperature$time, temperature$value,
-  ylab = "Maximum Temperture [C]",
+  ylab = "Maximum Temperature [C]",
   xlab = ""
 )
 par(new = TRUE)
@@ -354,7 +354,7 @@ legend("topleft", unique(temperatureAndFlow$unit_of_measure),
 
 ## Unit Data
 
-Any data collected at regular time intervals (such as 15-minute or hourly) are known as "unit values". Many of these are delivered on a real time basis and very recent data (even less than an hour old in many cases) are available through the function `read_waterdata_continuous`.  Here is an example of a retrieval of such data.  
+Any data collected at regular time intervals (such as 15-minute or hourly) are known as "unit values". Many of these are delivered on a real time basis and very recent data (even less than an hour old in many cases) are available through the function `read_waterdata_continuous`.  Here is an example of a retrieval of such data.
 
 ```{r label=readNWISuv, eval=FALSE}
 
@@ -372,7 +372,7 @@ The retrieval produces a data frame that contains 96 rows (one for every 15 minu
 
 ## Groundwater Level Data
 
-Groundwater level measurements can be obtained with the `read_waterdata_field_measurements` function. 
+Groundwater level measurements can be obtained with the `read_waterdata_field_measurements` function.
 
 ```{r gwlexample, echo=TRUE, eval=FALSE}
 siteNumber <- "USGS-434400121275801"
@@ -382,7 +382,7 @@ groundWater <- read_waterdata_field_measurements(monitoring_location_id = siteNu
 
 ## Peak Flow Data
 
-Peak flow data are instantaneous discharge or stage data that record the maximum values of these variables during a flood event.  They include the annual peak flood event but can also include records of other peaks that are lower than the annual maximum. Peak discharge measurements can be obtained with the `read_waterdata_peaks` function. 
+Peak flow data are instantaneous discharge or stage data that record the maximum values of these variables during a flood event.  They include the annual peak flood event but can also include records of other peaks that are lower than the annual maximum. Peak discharge measurements can be obtained with the `read_waterdata_peaks` function.
 
 ```{r peakexample, echo=TRUE, eval=FALSE}
 siteNumber <- "USGS-01594440"
@@ -418,9 +418,9 @@ Legacy water use data services have been retired. Check back in for developments
 
 
 ## Statistics Data
-Retrieves site statistics from the [USGS Water Data Statistics API](https://api.waterdata.usgs.gov/statistics/v0/docs). 
-The `read_waterdata_stats_por` function retieves day-of-year and month-of-year daily data statistics from the `observationNormals` endpoint.
-The `read_waterdata_stats_daterange` function retieves calendar month, calendar year, and water year daily data statistics from the `observationIntervals` endpoint.
+Retrieves site statistics from the [USGS Water Data Statistics API](https://api.waterdata.usgs.gov/statistics/v0/docs).
+The `read_waterdata_stats_por` function retrieves day-of-year and month-of-year daily data statistics from the `observationNormals` endpoint.
+The `read_waterdata_stats_daterange` function retrieves calendar month, calendar year, and water year daily data statistics from the `observationIntervals` endpoint.
 
 ```{r eval=FALSE}
 discharge_stats_por <- read_waterdata_stats_por(
@@ -437,7 +437,7 @@ discharge_stats_daterange <- read_waterdata_stats_daterange(
 
 # Water Quality Portal Web Retrievals
 
-Water quality data sets available from the [Water Quality Data Portal](https://www.waterqualitydata.us/).  These data sets can be housed in either the STORET database (data from EPA) and NWIS database (data from USGS).  Because only USGS uses parameter codes, a "characteristic name" must be supplied.  The `readWQPqw` function can take either a USGS parameter code, or a more general characteristic name in the parameterCd input argument. The Water Quality Data Portal includes data discovery tools and information on characteristic names. The following example retrieves specific conductance from a DNR site in Wisconsin. 
+Water quality data sets available from the [Water Quality Data Portal](https://www.waterqualitydata.us/).  These data sets can be housed in either the STORET database (data from EPA) and NWIS database (data from USGS).  Because only USGS uses parameter codes, a "characteristic name" must be supplied.  The `readWQPqw` function can take either a USGS parameter code, or a more general characteristic name in the parameterCd input argument. The Water Quality Data Portal includes data discovery tools and information on characteristic names. The following example retrieves specific conductance from a DNR site in Wisconsin.
 
 
 ```{r label=getQWData, echo=TRUE, eval=FALSE}
@@ -449,9 +449,9 @@ specificCond <- readWQPqw(
 ```
 
 
-## WQP 
+## WQP
 
-Just as with NWIS, the Water Quality Portal (WQP) offers a variety of ways to search for sites and request data. 
+Just as with NWIS, the Water Quality Portal (WQP) offers a variety of ways to search for sites and request data.
 
 ### Sites: whatWQPsites
 
@@ -514,7 +514,7 @@ sites <- whatWQPmetrics(countycode = "US:55:025", siteType = type)
 This section describes the options for downloading and installing the `dataRetrieval` package.
 
 ## New to R?
- 
+
 If you are new to R, you will need to first install the latest version of R, which can be found [here] (www.R-project.org).
 
 At any time, you can get information about any function in R by typing a question mark before the functions name.  This will open a file (in RStudio, in the Help window) that describes the function, the required arguments, and provides working examples. This will open a help file similar to the image below. To see the raw code for a particular code, type the name of the function, without parentheses.
@@ -623,4 +623,3 @@ Water Quality Portal. Washington (DC): National Water Quality Monitoring Council
 
 # Disclaimer
 This information is preliminary and is subject to revision. It is being provided to meet the need for timely best science. The information is provided on the condition that neither the U.S. Geological Survey nor the U.S. Government may be held liable for any damages resulting from the authorized or unauthorized use of the information.
-

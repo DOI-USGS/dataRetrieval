@@ -41,7 +41,7 @@ of water years, i.e. no more than 366
 data points will be returned for each site/parameter.  Use readNWISdata or readNWISdv for daily averages.
 Also note that 'annual' returns statistics for the calendar year.  Use readNWISdata
 for water years. Monthly and yearly
-provide statistics for each month and year within the range indivually.}
+provide statistics for each month and year within the range individually.}
 
 \item{statType}{character type(s) of statistics to output for daily values.
 Default is mean, which is the only option for monthly and yearly report types.}

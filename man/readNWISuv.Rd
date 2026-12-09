@@ -67,7 +67,7 @@ queryTime \tab POSIXct \tab The time the data was returned \cr
 Imports data from NWIS web service.
 Inputs to this function are USGS site ids, USGS parameter codes,
 and start and end date. For a more complex query, use \code{\link[=readNWISdata]{readNWISdata()}},
-including an arguement service="uv".
+including an argument service="uv".
 Not all parameter codes are available for all data.
 Use the function \code{\link[=whatNWISdata]{whatNWISdata()}} to discover what data
 is available for a USGS site. The column data_type_cd with the values "uv"

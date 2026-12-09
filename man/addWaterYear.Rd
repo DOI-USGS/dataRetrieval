@@ -7,7 +7,7 @@
 addWaterYear(rawData)
 }
 \arguments{
-\item{rawData}{the daily- or unit-values datset retrieved from NWISweb. Must
+\item{rawData}{the daily- or unit-values dataset retrieved from NWISweb. Must
 have at least one of the following columns to add the new water year columns:
 \code{dateTime}, \code{Date}, \code{ActivityStartDate}, or \code{ActivityEndDate}. The date column(s)
 can be character, POSIXct, Date. They cannot be numeric.}
