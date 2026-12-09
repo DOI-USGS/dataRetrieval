@@ -5,7 +5,7 @@
 #' function reads information from the header and the arguments in the call to
 #' to rename those columns.
 #'
-#' @param rawData the daily- or unit-values datset retrieved from NWISweb.
+#' @param rawData the daily- or unit-values dataset retrieved from NWISweb.
 #' @param p00010 the base name for parameter code 00010.
 #' @param p00045 the base name for parameter code 00045.
 #' @param p00060 the base name for parameter code 00060.

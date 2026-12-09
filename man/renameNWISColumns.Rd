@@ -20,7 +20,7 @@ renameNWISColumns(
 )
 }
 \arguments{
-\item{rawData}{the daily- or unit-values datset retrieved from NWISweb.}
+\item{rawData}{the daily- or unit-values dataset retrieved from NWISweb.}
 
 \item{p00010}{the base name for parameter code 00010.}
 

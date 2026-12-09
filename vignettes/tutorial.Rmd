@@ -2,14 +2,14 @@
 title: "dataRetrieval Tutorial"
 author: "Laura DeCicco"
 date: "`r format(Sys.time(), '%B %d, %Y')`"
-output: 
+output:
   rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{dataRetrieval Tutorial}
   %\VignetteDepends{dplyr}
   \usepackage[utf8]{inputenc}
   %\VignetteEngine{knitr::rmarkdown}
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -62,7 +62,7 @@ Finally, if there are still questions that the vignette and help files don't ans
 
 `dataRetrieval` provides US water data mainly via 3 sources:
 
-* USGS APIs (Water Data) 
+* USGS APIs (Water Data)
 * Water Quality Portal (WQP)
 * Water Services from National Water Information System (NWIS) - Legacy system that will eventually be retired.
 
@@ -75,7 +75,7 @@ Functions in `dataRetrieval` look like `read_waterdata_daily`, `read_waterdata_c
 * _Middle_: "waterdata", "WQP", "NWIS:
     + Water Data (waterdata) functions are the functions that get USGS water data. These pull from modern USGS API services.
     + WQP functions are for discrete water-quality data from the Water Quality Portal.
-    + NWIS functions get data from legacy NWIS water services. 
+    + NWIS functions get data from legacy NWIS water services.
 * _Suffix_: "data" or other:
     + Functions that end in "data": These are flexible, powerful functions that allow complex user queries.
     + Functions that don't end with "data" are user-friendly functions that assume site, code, and start/end dates are known.
@@ -88,7 +88,7 @@ There are many types of data available from `dataRetrieval`. To understand how t
 
 * NWIS Water Services will be retired (scheduled late 2026, but uncertain):
   * <https://waterdata.usgs.gov/blog/nwisweb-decommission-summary/>
-  
+
 * USGS water data functions will slowly replace NWIS functions
   * `read_waterdata_samples` has replaced `readNWISqw`
   * `read_waterdata_daily` can replace `readNWISdv`
@@ -96,14 +96,14 @@ There are many types of data available from `dataRetrieval`. To understand how t
   * `read_waterdata_ts_meta` can replace `whatNWISdata`
   * `read_waterdata_parameter_codes` can replace `readNWISpCode`
   * `read_waterdata_continuous` can replace `readNWISuv`
-  
+
 * Discrete water quality data:
   * WQP functions should be used when accessing non-USGS discrete water quality data
   * `read_waterdata_samples` should be used for USGS data
-  
+
 
 # USGS Water Data APIs
-  
+
 | data_type_cd |Legacy Function| Data description | New Function |
 |--------|:-------|------:|-------:|
 |uv|`readNWISuv`|Continuous data| `read_waterdata_continuous]` |
@@ -199,7 +199,7 @@ Often, you know exactly what you want. If you know:
 
 # Pheasant Branch Creek Example
 
-Let's start by asking for discharge (parameter code = 00060) at a site right next to the old USGS office in Wisconsin (Pheasant Branch Creek). 
+Let's start by asking for discharge (parameter code = 00060) at a site right next to the old USGS office in Wisconsin (Pheasant Branch Creek).
 
 ```{r echo=TRUE, eval=TRUE}
 siteNo <- "USGS-05427948"
@@ -250,21 +250,21 @@ The most common question the dataRetrieval team gets is:
 
 "I KNOW this site has data but it's not coming out of dataRetrieval! Where's my data?"
 
-First verify that the data you think is available is actually associated with the location. For time series data, use the `read_NWIS_ts_meta` function to find out the available time series data. 
+First verify that the data you think is available is actually associated with the location. For time series data, use the `read_NWIS_ts_meta` function to find out the available time series data.
 
 ```{r echo=TRUE}
 library(dplyr)
 
 site <- "USGS-05407000"
-data_available <- read_waterdata_combined_meta(monitoring_location_id = site) 
+data_available <- read_waterdata_combined_meta(monitoring_location_id = site)
 
 
-data_available <- data_available |> 
-  sf::st_drop_geometry() |> 
+data_available <- data_available |>
+  sf::st_drop_geometry() |>
   mutate(begin = as.Date(begin),
-         end = as.Date(end)) |> 
+         end = as.Date(end)) |>
   select(data_type, parameter_name, parameter_code, statistic_id, computation_identifier,
-         begin, end) 
+         begin, end)
 ```
 
 
@@ -300,10 +300,10 @@ uv_data <- read_waterdata_continuous(monitoring_location_id = site,
 For discrete water quality data, use the `summarize_waterdata_samples` function:
 
 ```{r echo=TRUE}
-discrete_data_available_all <- summarize_waterdata_samples(site) 
+discrete_data_available_all <- summarize_waterdata_samples(site)
 
-discrete_data_available <- discrete_data_available_all |> 
-  select(parameter_name = characteristicUserSupplied, 
+discrete_data_available <- discrete_data_available_all |>
+  select(parameter_name = characteristicUserSupplied,
          begin = firstActivity, end = mostRecentActivity,
          count = resultCount)
 
@@ -322,26 +322,26 @@ datatable(discrete_data_available,
 The discrete water quality data can be accessed with the `read_waterdata_samples` function:
 
 ```{r eval=FALSE, echo=TRUE}
-samples_data <- read_waterdata_samples(monitoringLocationIdentifier = site, 
+samples_data <- read_waterdata_samples(monitoringLocationIdentifier = site,
                                   dataProfile = "basicphyschem")
 ```
 
 
 # Water Quality Portal (WQP)
 
-`dataRetrieval` also allows users to access data from the [Water Quality Portal](http://www.waterqualitydata.us/). The WQP houses data from multiple agencies; while USGS data comes from the NWIS database, EPA data comes from the STORET database (this includes many state, tribal, NGO, and academic groups). The WQP brings data from all these organizations together and provides it in a single format that has a more verbose output than NWIS. 
+`dataRetrieval` also allows users to access data from the [Water Quality Portal](http://www.waterqualitydata.us/). The WQP houses data from multiple agencies; while USGS data comes from the NWIS database, EPA data comes from the STORET database (this includes many state, tribal, NGO, and academic groups). The WQP brings data from all these organizations together and provides it in a single format that has a more verbose output than NWIS.
 
 This tutorial will use the modern WQX3 format. This is still considered "beta", but it is the best way to get up-to-date multi-agency data.
 
-The single user-friendly function is `readWQPqw`. This function will take a site or vector of sites in the first argument "siteNumbers". USGS sites need to add "USGS-" before the site number. 
+The single user-friendly function is `readWQPqw`. This function will take a site or vector of sites in the first argument "siteNumbers". USGS sites need to add "USGS-" before the site number.
 
-The 2nd argument "parameterCd". Although it is called "parameterCd", it can take EITHER a USGS 5-digit parameter code OR a characterisitc name (this is what non-USGS databases use). Leaving "parameterCd" as empty quotes will return all data for a site. 
+The 2nd argument "parameterCd". Although it is called "parameterCd", it can take EITHER a USGS 5-digit parameter code OR a characteristic name (this is what non-USGS databases use). Leaving "parameterCd" as empty quotes will return all data for a site.
 
 So we could get all the water quality data for site `r site` like this:
 
 ```{r eval=FALSE, echo=TRUE}
 qw_data_all <- readWQPqw(siteNumbers = site,
-                         parameterCd = "", 
+                         parameterCd = "",
                          legacy = FALSE)
 ```
 
@@ -349,7 +349,7 @@ or 1 parameter code:
 
 ```{r eval=FALSE, echo=TRUE}
 qw_data_00095 <- readWQPqw(siteNumbers = site,
-                           parameterCd = "00095", 
+                           parameterCd = "00095",
                            legacy = FALSE)
 ```
 
@@ -357,7 +357,7 @@ or 1 characteristic name:
 
 ```{r eval=FALSE, echo=TRUE}
 qw_data_sp <- readWQPqw(siteNumbers = site,
-                        parameterCd = "Specific conductance", 
+                        parameterCd = "Specific conductance",
                         legacy = FALSE)
 ```
 
@@ -368,8 +368,8 @@ This is all great when you know your site numbers. What do you do when you don't
 
 There are 2 `dataRetrieval` functions that help with USGS data discovery:
 
-*  `read_waterdata_monitoring_location` finds sites within a specified filter 
-*  `read_waterdata_ts_meta` summarizes the time series meta data 
+*  `read_waterdata_monitoring_location` finds sites within a specified filter
+*  `read_waterdata_ts_meta` summarizes the time series meta data
 
 And 2 functions that help with discover in WQP:
 
@@ -384,7 +384,7 @@ Here are a few examples:
 ```{r eval=FALSE}
 # Daily temperature in Ohio
 ohio_sites <- read_waterdata_monitoring_location(state_name = "Ohio")
-ohio_ts_meta <- read_waterdata_ts_meta(bbox = sf::st_bbox(ohio_sites),  
+ohio_ts_meta <- read_waterdata_ts_meta(bbox = sf::st_bbox(ohio_sites),
                                   parameter_code = "00010")
 
 # Real-time discharge at a site
@@ -403,7 +403,7 @@ groundwaterHUC <- readNWISdata(
   service = "gwlevels"
 )
 ```
-  
+
 #  Time/Time zone discussion
 
 * The arguments for all `dataRetrieval` functions concerning dates (startDate, endDate) can be R Date objects, or character strings, as long as the string is in the form "YYYY-MM-DD".
@@ -413,7 +413,7 @@ groundwaterHUC <- readNWISdata(
     + Sometimes in a single state, some sites will acknowledge daylight savings and some don't
     + `dataRetrieval` queries could easily span multiple timezones (or switching between daylight savings and regular time)
 
-* The user can specify a single timezone to override UTC. The allowable tz arguments are `OlsonNames` (see also the help file for `readNWISuv`). 
+* The user can specify a single timezone to override UTC. The allowable tz arguments are `OlsonNames` (see also the help file for `readNWISuv`).
 
 
 # Large Data Requests
@@ -422,11 +422,11 @@ It is increasingly common for R users to be interested in large-scale `dataRetri
 
 * Please do NOT use multi-thread processes and simultaneously request hundreds or thousands of queries.
 
-* Take advantage of the `whatWQPdata` and `whatNWISdata` functions to filter out sites you don't need before requesting the data. Use what you can from these faster requests to filter the full data request as much as possible. 
+* Take advantage of the `whatWQPdata` and `whatNWISdata` functions to filter out sites you don't need before requesting the data. Use what you can from these faster requests to filter the full data request as much as possible.
 
 * Think about using `tryCatch`, saving the data after each iteration of the loop, and/or using a make-like data pipeline (for example, see the `drake` package). This way if a single query fails, you do not need to start over.
 
-* The WQP doesn't always perform that well when there are a lot of filtering arguments in the request. Even though those filters would reduce the amount of data needed to transfer, that sometimes causes the pre-processing of the request to take so long that it times-out before returning *any* data. It's a bit counterintuitive, but if you are having trouble getting your large requests to complete, remove arguments such as Sample Media, Site Type, these are things that can be filtered in a post-processing script. Another example: sometimes it is slower and error-prone requesting data year-by-year instead of requesting the entire period of record. 
+* The WQP doesn't always perform that well when there are a lot of filtering arguments in the request. Even though those filters would reduce the amount of data needed to transfer, that sometimes causes the pre-processing of the request to take so long that it times-out before returning *any* data. It's a bit counterintuitive, but if you are having trouble getting your large requests to complete, remove arguments such as Sample Media, Site Type, these are things that can be filtered in a post-processing script. Another example: sometimes it is slower and error-prone requesting data year-by-year instead of requesting the entire period of record.
 
 * Pick a single state/HUC/bbox to practice your data retrievals before looping through larger sets, and optimize ahead of time as much as possible.
 
@@ -434,7 +434,7 @@ There are two examples [scripting](https://doi-usgs.github.io/dataRetrieval/arti
 
 # But wait, there's more!
 
-There are two services that also have functions in `dataRetrieval`, the National Groundwater Monitoring Network (NGWMN) and Network Linked Data Index (NLDI). These functions are not as mature as the WQP and NWIS functions. A future blog post will bring together these functions. 
+There are two services that also have functions in `dataRetrieval`, the National Groundwater Monitoring Network (NGWMN) and Network Linked Data Index (NLDI). These functions are not as mature as the WQP and NWIS functions. A future blog post will bring together these functions.
 
 ## National Groundwater Monitoring Network (NGWMN)
 
@@ -450,7 +450,3 @@ Similar to WQP, the NGWMN brings groundwater data from multiple sources into a s
 ## Network Linked Data Index (NLDI)
 
 The NLDI provides a information backbone to navigate the NHDPlusV2 network and discover features indexed to the network. For an overview of the NLDI, see: [https://rconnect.usgs.gov/dataRetrieval/articles/nldi.html](https://rconnect.usgs.gov/dataRetrieval/articles/nldi.html)
-
-
-
-

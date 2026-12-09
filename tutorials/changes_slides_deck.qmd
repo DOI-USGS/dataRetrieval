@@ -10,12 +10,12 @@ format:
     logo: hex_logo.png
     footer: <https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html>
     preview-links: auto
-title-slide-attributes: 
+title-slide-attributes:
   data-background-image: hex_logo.png
   data-background-size: 15%
   data-background-position: 2% 2%
 editor: source
-editor_options: 
+editor_options:
   chunk_output_type: console
 execute:
   echo: true
@@ -85,14 +85,14 @@ dt_me <- function(
 
 In this ~90 minute introduction, the goal is:
 
-- Introduce new `dataRetrieval` functions 
+- Introduce new `dataRetrieval` functions
 
 - The intended audience is someone:
 
   - Seasoned `dataRetrieval` user
-  
+
   - AND/OR intermediate R user
-  
+
   - Familiar with USGS water data
 
 New to `dataRetrieval`? [Introduction to dataRetrieval](https://water.code-pages.usgs.gov/wq-visualizations-tools/training/posts/Water_Quality_Data/A_Discover/A_Discover.html)
@@ -108,13 +108,13 @@ New to `dataRetrieval`? [Introduction to dataRetrieval](https://water.code-pages
   - That means all `readNWIS` functions will eventually stop working
 
   - Timeline is very uncertain, so we wanted to get information out on replacement functions ASAP.
-  
+
 * New `dataRetrieval` functions are available to replace the NWIS functions
 
   - `read_waterdata_` functions are the modern functions
-  
+
   - They use the new [USGS Water Data APIs](https://api.waterdata.usgs.gov/ogcapi/v0/)
-  
+
 ::: footer
 
 :::
@@ -142,7 +142,7 @@ library(dataRetrieval)
 
 ### Python
 
-Whether you are a user or developer we recommend installing `dataretrieval` in a virtual environment. This can be done using something like virtualenv or conda. 
+Whether you are a user or developer we recommend installing `dataretrieval` in a virtual environment. This can be done using something like virtualenv or conda.
 
 ```{bash}
 #| echo: true
@@ -185,7 +185,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
 
 :::
 
-## USGS Water Data OGC APIs: Current Functions (cont.) 
+## USGS Water Data OGC APIs: Current Functions (cont.)
 
 * [read_waterdata_field_meta](https://doi-usgs.github.io/dataRetrieval/reference/read_waterdata_field_meta.html) - Field measurement data availability
 
@@ -199,7 +199,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
 
 :::
 
-## USGS Water Data OGC APIs: Current Functions (cont.) 
+## USGS Water Data OGC APIs: Current Functions (cont.)
 
 * [read_waterdata_continuous](https://doi-usgs.github.io/dataRetrieval/reference/read_waterdata_continuous.html) - Continuous data are collected via automated sensors installed at a monitoring location.
 
@@ -217,7 +217,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
 
 * [read_waterdata](https://doi-usgs.github.io/dataRetrieval/reference/read_waterdata.html) - Generalized function.
 
-* [read_waterdata_metadata](https://doi-usgs.github.io/dataRetrieval/reference/read_waterdata_metadata.html) - Metadata 
+* [read_waterdata_metadata](https://doi-usgs.github.io/dataRetrieval/reference/read_waterdata_metadata.html) - Metadata
 
 * [read_waterdata_rating](https://water.code-pages.usgs.gov/dataRetrieval/reference/read_waterdata_ratings.html) - Rating Curve Data
 
@@ -228,7 +228,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
 :::
 
 
-## USGS Water Data API Token 
+## USGS Water Data API Token
 
 * The Water Data APIs limit how many queries a single IP address can make per hour
 
@@ -241,7 +241,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
   • You have exceeded your rate limit. Make sure you provided your API key from https://api.waterdata.usgs.gov/signup/, then either try again later or contact us at https://waterdata.usgs.gov/questions-comments/?referrerUrl=https://api.waterdata.usgs.gov for assistance.
 ```
 
-## USGS Water Data API Token 
+## USGS Water Data API Token
 
 1. Request a USGS Water Data API Token: <https://api.waterdata.usgs.gov/signup/>
 
@@ -249,7 +249,7 @@ Open Geospatial Consortium (OGC), a non-profit international organization that d
 
 3. Add it as environment variable
 
-4. Restart 
+4. Restart
 
 See next slide for a demonstration.
 
@@ -315,7 +315,7 @@ os.getenv("API_USGS_PAT")
 ```
 
 ::: {.callout-note collapse="true"}
-Make sure to add .env file to .gitignore to make sure you do not accidently push it to a public repository.
+Make sure to add .env file to .gitignore to make sure you do not accidentally push it to a public repository.
 :::
 
 :::
@@ -324,7 +324,7 @@ Make sure to add .env file to .gitignore to make sure you do not accidently push
 
 :::
 
-## Water Data API Token: Example 
+## Water Data API Token: Example
 
 ::: {.panel-tabset}
 
@@ -338,7 +338,7 @@ Make sure to add .env file to .gitignore to make sure you do not accidently push
 
 :::
 
-## Water Data APIs: Initial Tips 
+## Water Data APIs: Initial Tips
 
 Use your "tab" key!
 
@@ -358,7 +358,7 @@ Use your "tab" key!
 
 :::
 
-## read_waterdata_monitoring_location 
+## read_waterdata_monitoring_location
 
 Replaces `readNWISsite`:
 
@@ -366,7 +366,7 @@ Replaces `readNWISsite`:
 
 * All the columns that you retrieve, you can also filter on.
 
-* You **should not** specify **all** of these parameters. 
+* You **should not** specify **all** of these parameters.
 
 * You **should not** specify **too few** of these parameters.
 
@@ -745,7 +745,7 @@ time = "PT12H" # past hours
 
 ## read_waterdata_latest_continuous{.smaller}
 
-Most recent observation for each time series of continuous data. 
+Most recent observation for each time series of continuous data.
 
 Continuous data are collected via automated sensors installed at a monitoring location. They are collected at a high frequency and often at a fixed 15-minute interval.
 
@@ -822,9 +822,9 @@ leaflet(
 ```
 
 
-## read_waterdata_latest_daily 
+## read_waterdata_latest_daily
 
-Most recent observation for each time series of daily data. 
+Most recent observation for each time series of daily data.
 
 ```{r}
 latest_dane_county_daily <- read_waterdata_latest_daily(
@@ -878,7 +878,7 @@ this_week <- read_waterdata_continuous(
 )
 ```
 
-Currently only allows 3 years of data to be queried at once. 
+Currently only allows 3 years of data to be queried at once.
 
 More information <https://water.code-pages.usgs.gov/dataRetrieval/articles/continuous_pr.html>
 
@@ -1022,9 +1022,9 @@ time_zone_codes, md1 = waterdata.get_reference_table("time-zone-codes")
 * Flexible Queries
 
   - Lots of options to define your query
-  
+
   - Do NOT define all of them
-  
+
   - Do NOT define to few of them
 
 * Flexible Columns Returned
@@ -1034,7 +1034,7 @@ time_zone_codes, md1 = waterdata.get_reference_table("time-zone-codes")
 * Simple Features
 
   - Returns a geometry column that allows seamless integration with `sf`
-  
+
 * CQL query support
 
 
@@ -1043,22 +1043,22 @@ time_zone_codes, md1 = waterdata.get_reference_table("time-zone-codes")
 * [Query limits](https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html#query-limits)
 
   - There is a character limit to how big your query can be
-  
+
   - `dataRetrieval` v2.7.25 will automatically chunk up requests of long lists of monitoring_location_id.
-  
+
 
 ## Adding API token to CI jobs: GitLab
 
 If you run dataRetrieval calls in a CI job, you'll need to add an API Token to the configuration.
 
 * Go to: Settings -> CI/CD -> Variables -> Add Variable
-  
+
 * Key should be API_USGS_PAT, value will be the token
-  
+
 * Click on Masked and hidden
-  
+
 * Add to your .gitlab-ci.yml file:
-  
+
 ```
 variables:
   API_USGS_PAT: "${API_USGS_PAT}"
@@ -1132,7 +1132,7 @@ Replaces `readNWISqw`
 <https://doi-usgs.github.io/dataRetrieval/articles/samples_data.html>
 :::
 
-## USGS Samples Data Notes: Data Types and Profiles 
+## USGS Samples Data Notes: Data Types and Profiles
 
 * There are 2 arguments that dictate what kind of data is returned
   - "dataType"  defines what kind of data comes back
@@ -1211,7 +1211,7 @@ qw_data.shape[1]
 
 :::
 
-That's a LOT of columns that come back. 
+That's a LOT of columns that come back.
 
 ::: footer
 <https://doi-usgs.github.io/dataRetrieval/articles/samples_data.html>
@@ -1243,7 +1243,7 @@ qw_data_slim <- qw_data |>
   arrange(Detected)
 ```
 
-* What is `|>`? It's a pipe! It says take 'this thing' and put it in 'that thing'. You'll also see `%>%` in code, it is also a pipe - they are basically the same. 
+* What is `|>`? It's a pipe! It says take 'this thing' and put it in 'that thing'. You'll also see `%>%` in code, it is also a pipe - they are basically the same.
 
 ### Python
 
@@ -1340,9 +1340,9 @@ pHData_wqx3 <- readWQPdata(
 
 * Check back on the documentation often: <https://doi-usgs.github.io/dataRetrieval/>
 
-* Peruse the "Additional Articles" - when we find common issues people have with converting their old workflows, we will try to add articles to clarify new workflows. 
+* Peruse the "Additional Articles" - when we find common issues people have with converting their old workflows, we will try to add articles to clarify new workflows.
 
-* If you have additional questions, email comptools@usgs.gov. 
+* If you have additional questions, email comptools@usgs.gov.
 
 ::: footer
 
@@ -1361,7 +1361,7 @@ pHData_wqx3 <- readWQPdata(
 - dataRetrieval repository:
   - <https://github.com/DOI-USGS/dataRetrieval>
 
-- Documentation: 
+- Documentation:
   - <https://doi-usgs.github.io/dataRetrieval>
 
 - Contact:
@@ -1370,7 +1370,7 @@ pHData_wqx3 <- readWQPdata(
 - Bug reports can be reported here:
   - <https://github.com/DOI-USGS/dataRetrieval/issues>
 
-:::: footer 
+:::: footer
 
 ::: {style="font-size: 80%;"}
 
@@ -1378,4 +1378,3 @@ Any use of trade, firm, or product name is for descriptive purposes only and doe
 :::
 
 ::::
-
