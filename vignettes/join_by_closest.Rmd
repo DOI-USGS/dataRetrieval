@@ -54,7 +54,7 @@ samples_data <- read_waterdata_samples(
   activityStartDateLower = start_date,
   dataProfile = "fullphyschem")
 
-uv_data <- read_waterdata_continuous_por(monitoring_location_id = site_uv)
+uv_data <- read_waterdata_continuous_bulk(monitoring_location_id = site_uv)
 
 ```
 

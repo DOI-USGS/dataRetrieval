@@ -1,4 +1,4 @@
-#' Get period of record continuous data
+#' Get bulk download of  continuous data
 #'
 #' Using the STAC Water Data service, get full period of record
 #' returns for continuous data. The most recent data may be missing,
@@ -36,21 +36,21 @@
 #'
 #' \donttest{
 #'
-#' df <- read_waterdata_continuous_por(
+#' df <- read_waterdata_continuous_bulk(
 #'     monitoring_location_id = "USGS-0208458892"
 #' )
 #' nrow(df)
 #'
 #'
 #' # Multiple sites:
-#' # df_2 <- read_waterdata_continuous_por(
+#' # df_2 <- read_waterdata_continuous_bulk(
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360")
 #' # )
 #' # nrow(df_2)
 #'
 #' # Multiple sites, limited parameter_codes:
-#' # df_3 <- read_waterdata_continuous_por(
+#' # df_3 <- read_waterdata_continuous_bulk(
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360"),
 #' #     parameter_code = c("00060", "00065")
@@ -59,7 +59,7 @@
 #' # range(df_3$time)
 #'
 #' # Multiple sites, limited parameter_codes, limited time:
-#' # df_4 <- read_waterdata_continuous_por(
+#' # df_4 <- read_waterdata_continuous_bulk(
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360"),
 #' #     parameter_code = c("00060", "00065"),
@@ -69,7 +69,7 @@
 #' # range(df_4$time)
 #'
 #' # HUCs
-#' # df_huc <- read_waterdata_continuous_por(
+#' # df_huc <- read_waterdata_continuous_bulk(
 #' #     hydrologic_unit_code = "0709000214",
 #' #     parameter_code = "00060",
 #' #     time = c("2020-01-01", NA)
@@ -77,7 +77,7 @@
 #' # nrow(df_huc)
 #'
 #' }
-read_waterdata_continuous_por <- function(
+read_waterdata_continuous_bulk <- function(
   monitoring_location_id = NA_character_,
   county_name = NA_character_,
   state_name = NA_character_,

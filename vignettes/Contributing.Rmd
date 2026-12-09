@@ -39,8 +39,6 @@ There are several programs that are needed before any work can begin. With admin
 
  * [Git](https://git-scm.com/downloads)
 
- * [MikTex](https://miktex.org/) - optional for Windows users to use LaTeX.
-
 Once those have been installed, the following R packages will be needed for R-package development work:
 
 ```{r eval=FALSE}
@@ -52,7 +50,7 @@ install.packages(c("devtools", "rmarkdown"))
 dataRetrieval is a publicly available package. The public is urged to report issues and ask questions on our GitHub page:
 [GitHub Issues](https://github.com/DOI-USGS/dataRetrieval/issues)
 
-The public is welcome to fork the [GitHub repository](https://github.com/DOI-USGS/dataRetrieval) and can submit pull requests. Since dataRetrieval is used by so many people, any proposed changes will be thoroughly reviewed before being considered.
+The public is welcome to fork the [GitHub repository](https://github.com/DOI-USGS/dataRetrieval) and can submit pull requests. Since dataRetrieval is used by so many people, any proposed changes will be thoroughly reviewed before being considered. Any pull requests should be made to the "develop" branch. The "main" branch is reserved for the version of dataRetrieval that is currently on CRAN.
 
 dataRetrieval development done by USGS employees is done on [code.usgs.gov/water/dataRetrieval](https://code.usgs.gov/water/dataRetrieval). This is the USGS GitLab system. Throughout this document, it will be referred to both as code.usgs.gov and GitLab. Once updates and bug fixes are tested on GitLab, they will be pushed up to the GitHub repository.
 
