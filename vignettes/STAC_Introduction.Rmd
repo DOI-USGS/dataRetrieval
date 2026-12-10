@@ -43,10 +43,10 @@ The request limits for STAC are much higher than OGC. However, the STAC requests
 
 # Classic Workflow
 
-The new functions are `read_waterdata_continous_por` and `read_waterdata_daily_por`. The "por" stands for period of record. These functions are especially efficient when you want data spanning the full period of record. These functions are for users who want to pull a "reasonable" amount of data into their R environment. We'll get into what a "reasonable" amount is below. 
+The new functions are `read_waterdata_continous_bulk` and `read_waterdata_daily_bulk`. These functions are especially efficient when you want data spanning the full period of record. These functions are for users who want to pull a "reasonable" amount of data into their R environment. We'll get into what a "reasonable" amount is below. 
 
 
-## read_waterdata_continuous_por
+## read_waterdata_continuous_bulk
 
 Possibly the best use-case for this new STAC function is for a user who wants the full period of record continuous data for a single site. Using the original OGC functions, this requires looping over many requests because the OGC continuous service limits requests to a 3 year period. In one test, it took 35 minutes to download all the data for a site that had nearly 30 years of continuous sensor data of 8 parameter codes. Using the STAC function, it took ~6 seconds. Here we wrap the call with `system.time` to show how long it took to retrieve the data:
 
@@ -54,7 +54,7 @@ Possibly the best use-case for this new STAC function is for a user who wants th
 library(dataRetrieval)
 
 system.time({
-  df <- read_waterdata_continuous_por(
+  df <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-0208458892"
 )
 })
@@ -78,7 +78,7 @@ The `memory_MB_limit` argument set it as a default as 1000 (so, approximately 1 
 Here is an example of a request that will fail because the number of sites exceeds the `site_limit` default:
 
 ```{r showError, eval=FALSE}
-dane_data <- read_waterdata_continuous_por(
+dane_data <- read_waterdata_continuous_bulk(
     state_name = "Wisconsin"
 )
 ```
@@ -91,7 +91,7 @@ Error in get_stac_data(args, data_type = data_type, collections = collection,  :
 This is fewer sites, but still a LOT of data. This example should fail due to exceeding the `memory_MB_limit`: 
 
 ```{r showAnotherError, eval=FALSE}
-wisconsin_data <- read_waterdata_continuous_por(
+wisconsin_data <- read_waterdata_continuous_bulk(
     state_name = "Wisconsin",
     county_name = "Dane County",
     parameter_code = "00060",
@@ -108,12 +108,12 @@ Error in check_memory(data_tbl$total_rows, memory_MB_limit, ncol = ncol(df_out))
   Increase the memory_MB_limit parameter to allow this query to be loaded.
 ```
 
-## read_waterdata_daily_por
+## read_waterdata_daily_bulk
 
-Similar to the continuous data, we can now retrieve period of record daily data quicker using the `read_waterdata_daily_por` function. As an example, we could request all the daily data for a single HUC. 
+Similar to the continuous data, we can now retrieve period of record daily data quicker using the `read_waterdata_daily_bulk` function. As an example, we could request all the daily data for a single HUC. 
 
 ```{r hucDaily, eval=FALSE}
-df_huc <- read_waterdata_daily_por(
+df_huc <- read_waterdata_daily_bulk(
     hydrologic_unit_code = "07090002",
     parameter_code = "00060"
 )
@@ -126,14 +126,14 @@ nrow(df_huc)
 
 ## Further Considerations
 
-Each time you run one of the "por" functions, the code will go to the STAC service, find the files you need, access and load the data into memory. Under the hood, it's using [DuckDB](https://duckdb.org/docs/2.0/clients/r/overview).
+Each time you run one of the "bulk" functions, the code will go to the STAC service, find the files you need, access and load the data into memory. Under the hood, it's using [DuckDB](https://duckdb.org/docs/2.0/clients/r/overview).
 
 If you are asking for large amounts of data, consider using the flexible workflow shown below.
 
 If you need to fill in more recent data, consider querying the OGC data on "last_modified".
 
 ```{r OGCfill, eval=FALSE}
-df <- read_waterdata_continuous_por(
+df <- read_waterdata_continuous_bulk(
   monitoring_location_id = "USGS-01435000",
   parameter_code = "00060")
 
@@ -162,7 +162,7 @@ range(df_all$time)
 
 # Flexible Workflow
 
-The "por" functions mirror the other read_waterdata functions by loading data directly into your R session. For large requests, you run the risk of maxing out your computer's internal memory (RAM), causing your computer to slow or outright freeze. So, what if you are asking for TONS of data?  There are 3 main functions that allow you to search, (optionally) download, and then lazily load the data. 
+The "bulk" functions mirror the other read_waterdata functions by loading data directly into your R session. For large requests, you run the risk of maxing out your computer's internal memory (RAM), causing your computer to slow or outright freeze. So, what if you are asking for TONS of data?  There are 3 main functions that allow you to search, (optionally) download, and then lazily load the data. 
 
 What does it mean to "lazily load the data?" A connection is established to the data files (either pointed at a local download or the files in the cloud) using DuckDB. Data are not read into memory until explicitly requested using `dplyr::collect()` or similar. We will show a few examples of how the data can be explored with this connection without needing to load the entire data set into memory. 
 

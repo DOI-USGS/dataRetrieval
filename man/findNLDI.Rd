@@ -34,7 +34,7 @@ SRS ordered lng/lat (X,Y)}
 (e.g. list("comid" = 101))}
 
 \item{nav}{character vector. where to navigate from the starting point.
-Options include along the upper mainsteam (UM), upstream tributary (UT),
+Options include along the upper mainstem (UM), upstream tributary (UT),
 downstream mainstem (DM) and downstream divergences (DD). You may select
 one or more of the abbreviations ("UM", "UT", DM", "DD").}
 

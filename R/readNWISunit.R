@@ -3,7 +3,7 @@
 #' Imports data from NWIS web service.
 #' Inputs to this function are USGS site ids, USGS parameter codes,
 #' and start and end date. For a more complex query, use [readNWISdata()],
-#' including an arguement service="uv".
+#' including an argument service="uv".
 #' Not all parameter codes are available for all data.
 #' Use the function [whatNWISdata()] to discover what data
 #' is available for a USGS site. The column data_type_cd with the values "uv"
@@ -361,7 +361,7 @@ https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html"
 #' indicates the end of the period
 #' the statistics will be computed over.  The same restrictions as startDate apply.
 #' @param convertType logical, defaults to `TRUE`. If `TRUE`, the function will convert the data to
-#' numerics based on a standard algorithm. Years, months, and days (if appliccable) are also returned as numerics
+#' numerics based on a standard algorithm. Years, months, and days (if applicable) are also returned as numerics
 #' in separate columns.  If convertType is false, everything is returned as a character.
 #' @param statReportType character time division for statistics: daily, monthly, or annual.  Default is daily.
 #' Note that daily provides statistics for each calendar day over the specified range
@@ -369,7 +369,7 @@ https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html"
 #' data points will be returned for each site/parameter.  Use readNWISdata or readNWISdv for daily averages.
 #' Also note that 'annual' returns statistics for the calendar year.  Use readNWISdata
 #' for water years. Monthly and yearly
-#' provide statistics for each month and year within the range indivually.
+#' provide statistics for each month and year within the range individually.
 #' @param statType character type(s) of statistics to output for daily values.
 #' Default is mean, which is the only option for monthly and yearly report types.
 #' @param override_error Logical parameter that allows users to run this

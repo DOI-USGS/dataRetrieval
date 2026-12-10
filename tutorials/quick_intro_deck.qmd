@@ -882,7 +882,7 @@ plt.scatter(x=continuous_data.time, y=continuous_data.value)
 
 * The new STAC service stores the full period of record as cloud-native parquet files. 
 
-* `read_waterdata_continuous_por` ("por" = period of record) retrieves all of a site's continuous data in one call.
+* `read_waterdata_continuous_bulk` retrieves all of a site's continuous data in one call.
 
 * The STAC files are refreshed often, but may not include the very latest data. Fill in recent data with `read_waterdata_continuous`.
 
@@ -899,19 +899,19 @@ Let's get all of the nitrate plus nitrite ("99133") data for Suisun Bay a Van Si
 
 ```{r}
 #| eval: false
-continuous_por <- read_waterdata_continuous_por(
+continuous_all <- read_waterdata_continuous_bulk(
   monitoring_location_id = "USGS-11455508",
   parameter_code = "99133"
 )
 
-nrow(continuous_por)
-range(continuous_por$time)
+nrow(continuous_all)
+range(continuous_all$time)
 ```
 
 ```
-> nrow(continuous_por)
+> nrow(continuous_all)
 [1] 167003
-> range(continuous_por$time)
+> range(continuous_all$time)
 [1] "2016-09-14 20:00:00 UTC" "2025-02-14 14:45:00 UTC"
 ```
 

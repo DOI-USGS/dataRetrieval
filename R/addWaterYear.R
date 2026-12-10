@@ -4,7 +4,7 @@
 #' queries will return a water year column for the start and end dates
 #' of the data.
 #'
-#' @param rawData the daily- or unit-values datset retrieved from NWISweb. Must
+#' @param rawData the daily- or unit-values dataset retrieved from NWISweb. Must
 #' have at least one of the following columns to add the new water year columns:
 #' `dateTime`, `Date`, `ActivityStartDate`, or `ActivityEndDate`. The date column(s)
 #' can be character, POSIXct, Date. They cannot be numeric.

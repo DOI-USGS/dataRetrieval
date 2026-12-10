@@ -79,9 +79,9 @@ reference:
     contents:
       - read_waterdata_samples
       - read_waterdata_continuous
-      - read_waterdata_continuous_por
+      - read_waterdata_continuous_bulk
       - read_waterdata_daily
-      - read_waterdata_daily_por
+      - read_waterdata_daily_bulk
       - read_waterdata_stats_por
       - read_waterdata_ts_meta
       - read_waterdata_monitoring_location
@@ -172,7 +172,7 @@ reference:
       - checkWQPdates
       - get_ogc_params
   - title: RETIRED FUNCTIONS - Discontinue Using!
-    desc:  These functions will be removed after Feburary 22, 2027
+    desc:  These functions will be removed after February 22, 2027
     contents:
       - readNWISdv
       - readNWISuv

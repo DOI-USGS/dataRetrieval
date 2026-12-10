@@ -718,7 +718,7 @@ test_that("fix_continuous_overlap returns a data.table for data.table input", {
 })
 
 # ------------------------------------------------------------------------------
-# read_waterdata_continuous_por, read_waterdata_daily_por
+# read_waterdata_continuous_bulk, read_waterdata_daily_bulk
 # ------------------------------------------------------------------------------
 
 # Mock the pieces that need the network, and point the STAC "search" at the
@@ -774,14 +774,14 @@ local_features_for <- function(fx, collection) {
   }
 }
 
-test_that("read_waterdata_continuous_por returns period of record data", {
+test_that("read_waterdata_continuous_bulk returns period of record data", {
   skip_if_not_installed("duckdb")
   skip_if_not_installed("dbplyr")
 
-  fx <- make_stac_fixture(file.path(tempdir(), "fx_por_cont"))
+  fx <- make_stac_fixture(file.path(tempdir(), "fx_bulk_cont"))
   searched <- mock_stac_search(local_features_for(fx, "continuous"))
 
-  df <- read_waterdata_continuous_por(
+  df <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-00000001"
   )
 
@@ -818,21 +818,21 @@ test_that("read_waterdata_continuous_por returns period of record data", {
   expect_equal(sort(overlap$value), c(103, 104))
 })
 
-test_that("read_waterdata_continuous_por filters on parameter_code and time", {
+test_that("read_waterdata_continuous_bulk filters on parameter_code and time", {
   skip_if_not_installed("duckdb")
   skip_if_not_installed("dbplyr")
 
-  fx <- make_stac_fixture(file.path(tempdir(), "fx_por_cont_filter"))
+  fx <- make_stac_fixture(file.path(tempdir(), "fx_bulk_cont_filter"))
   mock_stac_search(local_features_for(fx, "continuous"))
 
-  df_pcode <- read_waterdata_continuous_por(
+  df_pcode <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00060"
   )
   expect_equal(unique(df_pcode$parameter_code), "00060")
   expect_equal(nrow(df_pcode), 8)
 
-  df_both <- read_waterdata_continuous_por(
+  df_both <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-00000001",
     parameter_code = c("00060", "00065")
   )
@@ -842,7 +842,7 @@ test_that("read_waterdata_continuous_por filters on parameter_code and time", {
   # date has to fall inside that range for the filter to drop anything.
   start <- c("2026-01-04", NA)
 
-  df_time <- read_waterdata_continuous_por(
+  df_time <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00060",
     time = start
@@ -851,7 +851,7 @@ test_that("read_waterdata_continuous_por filters on parameter_code and time", {
   # Days 2026-01-04 through 2026-01-08:
   expect_equal(nrow(df_time), 5)
 
-  df_end <- read_waterdata_continuous_por(
+  df_end <- read_waterdata_continuous_bulk(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00060",
     time = c(NA, "2026-01-02")
@@ -859,14 +859,14 @@ test_that("read_waterdata_continuous_por filters on parameter_code and time", {
   expect_equal(nrow(df_end), 2)
 })
 
-test_that("read_waterdata_daily_por returns period of record data", {
+test_that("read_waterdata_daily_bulk returns period of record data", {
   skip_if_not_installed("duckdb")
   skip_if_not_installed("dbplyr")
 
-  fx <- make_stac_fixture(file.path(tempdir(), "fx_por_daily"))
+  fx <- make_stac_fixture(file.path(tempdir(), "fx_bulk_daily"))
   searched <- mock_stac_search(local_features_for(fx, "daily"))
 
-  df <- read_waterdata_daily_por(
+  df <- read_waterdata_daily_bulk(
     monitoring_location_id = "USGS-00000001"
   )
 
@@ -874,7 +874,7 @@ test_that("read_waterdata_daily_por returns period of record data", {
   expect_equal(nrow(df), 10)
   expect_true(is.numeric(df$value))
 
-  df_filtered <- read_waterdata_daily_por(
+  df_filtered <- read_waterdata_daily_bulk(
     monitoring_location_id = "USGS-00000001",
     parameter_code = "00065",
     time = c("2026-01-03", NA),
@@ -890,14 +890,14 @@ test_that("por functions enforce site_limits and memory_MB_limit", {
 
   # Both of these checks happen before any data are requested
   expect_error(
-    read_waterdata_continuous_por(
+    read_waterdata_continuous_bulk(
       monitoring_location_id = c("USGS-01", "USGS-02", "USGS-03"),
       site_limits = 2
     ),
     "exceed site_limits"
   )
   expect_error(
-    read_waterdata_daily_por(
+    read_waterdata_daily_bulk(
       monitoring_location_id = c("USGS-01", "USGS-02", "USGS-03"),
       site_limits = 2
     ),
@@ -911,7 +911,7 @@ test_that("por functions enforce site_limits and memory_MB_limit", {
   expect_silent(check_memory(10, memory_MB_limit = 1000, ncol = 10))
 
   expect_error(
-    read_waterdata_daily_por(
+    read_waterdata_daily_bulk(
       monitoring_location_id = "USGS-01",
       not_an_argument = TRUE
     )
@@ -930,7 +930,7 @@ test_that("get_stac_data checks memory when there are many features", {
 
   expect_error(
     suppressMessages(
-      read_waterdata_continuous_por(
+      read_waterdata_continuous_bulk(
         monitoring_location_id = "USGS-00000001",
         memory_MB_limit = 0.0001
       )
@@ -1082,13 +1082,13 @@ test_that("search -> download -> open live workflow works", {
   )
 })
 
-test_that("read_waterdata_daily_por live examples work", {
+test_that("read_waterdata_daily_bulk live examples work", {
   testthat::skip_on_cran()
   testthat::skip_on_ci()
   skip_if_offline()
   skip_if_not_installed("dbplyr")
 
-  df <- read_waterdata_daily_por(
+  df <- read_waterdata_daily_bulk(
     monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
     parameter_code = c("00060", "00065"),
     time = c("2020-01-01", NA),
@@ -1102,13 +1102,13 @@ test_that("read_waterdata_daily_por live examples work", {
   expect_true(is.numeric(df$value))
 })
 
-test_that("read_waterdata_continuous_por live examples work", {
+test_that("read_waterdata_continuous_bulk live examples work", {
   testthat::skip_on_cran()
   testthat::skip_on_ci()
   skip_if_offline()
   skip_if_not_installed("dbplyr")
 
-  df <- read_waterdata_continuous_por(
+  df <- read_waterdata_continuous_bulk(
     monitoring_location_id = c("USGS-01435000", "USGS-05406360"),
     parameter_code = c("00060", "00065"),
     time = c("2025-01-01", NA)

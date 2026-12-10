@@ -8,7 +8,7 @@
 #' agency code of the agency responsible for the monitoring location (e.g. USGS)
 #' with the ID number of the monitoring location (e.g. 02238500), separated by
 #' a hyphen (e.g. USGS-02238500).
-#' @param file_type Rating file time. Could be any of "exsa", "corr", or "base".
+#' @param file_type Rating file type Could be any of "exsa", "corr", or "base".
 #' If `file_type` is "base" then the columns are
 #' INDEP, typically the gage height, in feet; DEP, typically the streamflow,
 #' in cubic feet per second; and STOR, where "*" indicates that the pair are

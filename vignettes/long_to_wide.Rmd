@@ -1,6 +1,6 @@
 ---
 title: "Pivot Data"
-output: 
+output:
   rmarkdown::html_vignette:
     toc: true
     fig_caption: yes
@@ -11,7 +11,7 @@ vignette: >
   \usepackage[utf8]{inputenc}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteDepends(tidyr, readxl)
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
@@ -33,7 +33,7 @@ knitr::opts_chunk$set(
 
 This article will show an example of how to pivot data from "long" water quality results to a "wide" data frame, and another example of how to convert "wide" data to "long".
 
-Generally "long" data frames are preferred for R analysis. However, there are situations where one needs to make a "wide" table. 
+Generally "long" data frames are preferred for R analysis. However, there are situations where one needs to make a "wide" table.
 
 First, what do we mean? Here is an example of a "long" table:
 
@@ -49,7 +49,7 @@ knitr::kable(long)
 Here is an example with the exact same data, but instead formatted in a "wide" table:
 
 ```{r wideEx, echo=FALSE}
-wide <- tidyr::pivot_wider(long, 
+wide <- tidyr::pivot_wider(long,
                            names_from = param,
                            values_from = value)
 
@@ -78,7 +78,7 @@ The data comes back with `r ncol(nutrient_data)` columns, let's pull out the one
 
 ```{r}
 
-nutrient_data_slim <- nutrient_data |> 
+nutrient_data_slim <- nutrient_data |>
   select(date = Activity_StartDateTime,
          site = Location_Identifier,
          param = USGSpcode,
@@ -87,27 +87,27 @@ nutrient_data_slim <- nutrient_data |>
          val = Result_Measure,
          det_va = DetectionLimit_MeasureA,
          units = Result_MeasureUnit,
-         det_units = DetectionLimit_MeasureUnitA) |> 
+         det_units = DetectionLimit_MeasureUnitA) |>
     mutate(val = case_when(!is.na(cond) ~ det_va,
                             TRUE ~ val),
-           units = case_when(!is.na(cond) ~ det_units, 
+           units = case_when(!is.na(cond) ~ det_units,
                              TRUE ~ units),
-           cond = case_when(!is.na(cond) ~ "<", 
-                              .default = "")) |> 
-  filter(!is.na(date), 
-         activity_type == "Sample - Routine, regular") |> 
+           cond = case_when(!is.na(cond) ~ "<",
+                              .default = "")) |>
+  filter(!is.na(date),
+         activity_type == "Sample - Routine, regular") |>
   select(-det_units, -det_va, -activity_type)
 
 knitr::kable(head(nutrient_data_slim))
 
 ```
 
-For this analysis, each parameter needs individual detection conditions, values, units, and detection limits. Using the `tidyr` package, we can run the `pivot_wider` function and get a table with all the required columns. 
+For this analysis, each parameter needs individual detection conditions, values, units, and detection limits. Using the `tidyr` package, we can run the `pivot_wider` function and get a table with all the required columns.
 
 ```{r}
 library(tidyr)
 
-nutrients_wide <- nutrient_data_slim |> 
+nutrients_wide <- nutrient_data_slim |>
   pivot_wider(names_from = c(param, units),
               values_from = c(cond, val))
 
@@ -117,14 +117,14 @@ knitr::kable(head(nutrients_wide))
 Often users want a table that is sorted by parameter. Interleave columns can be done directly in the pivot using the `build_wider_spec` function. In this example, the columns will come back grouped by parameter and unit:
 
 ```{r}
-spec <- nutrient_data_slim |> 
+spec <- nutrient_data_slim |>
   build_wider_spec(
-    names_from = c(param), 
-    values_from = c(cond, val), 
-    names_glue = "{.value}_{param}") |> 
-  arrange(param, .value) 
+    names_from = c(param),
+    values_from = c(cond, val),
+    names_glue = "{.value}_{param}") |>
+  arrange(param, .value)
 
-nutrients_wide2 <- nutrient_data_slim |> 
+nutrients_wide2 <- nutrient_data_slim |>
   pivot_wider_spec(spec)
 
 knitr::kable(head(nutrients_wide2))
@@ -133,7 +133,7 @@ knitr::kable(head(nutrients_wide2))
 
 # Wide to Long
 
-It is common for environmental chemistry data to come back from the laboratory in a "wide" format. A wide format typically has a few "header" columns such as site and date with additional columns representing a single chemical per column and possibly a remark code for each chemical as a separate column. The remark column could indicate censored data (ie "below detection limit") or some information about the sampling conditions. 
+It is common for environmental chemistry data to come back from the laboratory in a "wide" format. A wide format typically has a few "header" columns such as site and date with additional columns representing a single chemical per column and possibly a remark code for each chemical as a separate column. The remark column could indicate censored data (ie "below detection limit") or some information about the sampling conditions.
 
 Let's start with the most simple case, a wide data frame with no remark codes. In this simple example, column "Phosphorus" represents measured phosphorus values, and column "Nitrate" represents measured nitrate values:
 
@@ -153,7 +153,7 @@ df_simple <- data.frame(
 kable(df_simple)
 ```
 
-The "long" version of this data frame will still have the "site" and "date" columns, but instead of "Phosphorus", "Nitrate" (and potentially many many more...), it will now have "Chemical" and "Value". To do this programatically, we can use the `pivot_longer` function in `tidyr`:
+The "long" version of this data frame will still have the "site" and "date" columns, but instead of "Phosphorus", "Nitrate" (and potentially many many more...), it will now have "Chemical" and "Value". To do this programmatically, we can use the `pivot_longer` function in `tidyr`:
 
 ```{r simplePivot}
 library(tidyr)
@@ -378,7 +378,3 @@ write.xlsx(to_Excel,
 # Disclaimer
 
 Any use of trade, firm, or product names is for descriptive purposes only and does not imply endorsement by the U.S. Government.
-
-
-
-
