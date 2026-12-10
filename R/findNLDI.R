@@ -240,7 +240,7 @@ valid_ask <- function(all, type) {
 #' @param origin named list. Specifying a feature type and ID
 #' (e.g. list("comid" = 101))
 #' @param nav character vector. where to navigate from the starting point.
-#' Options include along the upper mainsteam (UM), upstream tributary (UT),
+#' Options include along the upper mainstem (UM), upstream tributary (UT),
 #' downstream mainstem (DM) and downstream divergences (DD). You may select
 #' one or more of the abbreviations ("UM", "UT", DM", "DD").
 #' @param find character vector. Define what resources to find along the

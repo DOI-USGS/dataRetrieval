@@ -53,7 +53,7 @@ dataRetrieval 2.7.24
 ===================
 * Let dataRetrieval take care of chunking up requests by monitoring_location_id.
 * Fixed bug causing some character columns in importWQP to be numeric
-* Fixed bug causing open ended date requests in waterdata funcitons to 
+* Fixed bug causing open ended date requests in waterdata functions to 
 return full period of record.
 
 dataRetrieval 2.7.23
@@ -67,7 +67,7 @@ dataRetrieval 2.7.23
 * Updated next_req_url to allow paging through /statistics API output
 * Added deprecation message to readNWISstat function
 * Improved time documentation for waterdata functions
-* Specify "UTC" attribute for returned time for waterdata functinos
+* Specify "UTC" attribute for returned time for waterdata functions
 * Added options("dataRetrieval.attach_request" = TRUE) as default to attach the 
 request object as an attribute to the returned data frames. Setting 
 options("dataRetrieval.attach_request" = FALSE) will return a data frame without
@@ -123,7 +123,7 @@ new USGS web services.
 dataRetrieval 2.7.18
 ===================
 * Switched from httr to httr2
-* Added a way to include a custom user-agent suffix via an enviornmental variable "CUSTOM_DR_UA"
+* Added a way to include a custom user-agent suffix via an environmental variable "CUSTOM_DR_UA"
 * Added function for USGS discrete data samples_data service: read_USGS_samples
 * Restructured stateCdLookup and countyCdLookup to use web services that only
 list states and counties that have water quality data.
@@ -226,7 +226,7 @@ dataRetrieval 2.7.0
 * Converted WaterML2 code from XML to XML2 dependency. NOTE: The output of this the parseWaterML2 function has changed. This is a first step to a more robust WaterML2 parser
 * Added new Water Quality Portal features: whatWQPmetrics, whatWQPdata, whatWQPsamples
 * Bug fix on converting GET -> POST
-* Bug fix on state abbrieviations
+* Bug fix on state abbreviations
 * Minor updates to internal code to improve efficiencies.
 
 dataRetrieval 2.6.3
@@ -295,7 +295,7 @@ dataRetrieval 2.0.2
 dataRetrieval 2.0.1
 ===========
 * Removed deprecated functions.
-* Added siteInfo and variableInfo dataframe attributes to all data retrival functions
+* Added siteInfo and variableInfo dataframe attributes to all data retrieval functions
 * Improved help files
 * Added data file (pCodeToName) that shows the association of USGS parameter code to characteristicName
 

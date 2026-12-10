@@ -32,7 +32,7 @@ indicates the end of the period
 the statistics will be computed over.  The same restrictions as startDate apply.}
 
 \item{convertType}{logical, defaults to \code{TRUE}. If \code{TRUE}, the function will convert the data to
-numerics based on a standard algorithm. Years, months, and days (if appliccable) are also returned as numerics
+numerics based on a standard algorithm. Years, months, and days (if applicable) are also returned as numerics
 in separate columns.  If convertType is false, everything is returned as a character.}
 
 \item{statReportType}{character time division for statistics: daily, monthly, or annual.  Default is daily.
