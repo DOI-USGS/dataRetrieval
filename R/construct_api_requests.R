@@ -414,30 +414,67 @@ as.Date(c(NA, Sys.Date()) for example."
     }
 
     if (date) {
-      datetime <- get_Date(datetime)
+      formatted <- get_Date(datetime)
     } else {
       datetime1 <- get_dateTime(datetime)
-      datetime <- lubridate::format_ISO8601(datetime1, usetz = "Z")
-    }
-  } else if (length(datetime) == 2) {
-    if (date) {
-      for (i in seq_along(datetime)) {
-        datetime[i] <- get_Date(datetime[i])
-      }
-      datetime <- paste0(datetime, collapse = "/")
-    } else {
-      datetime1 <- lapply(datetime, get_dateTime)
-      datetime <- paste0(
-        vapply(datetime1, lubridate::format_ISO8601, character(1), usetz = "Z"),
-        collapse = "/"
-      )
+      formatted <- lubridate::format_ISO8601(datetime1, usetz = "Z")
     }
 
-    datetime <- gsub("NA", "..", datetime)
+    check_formatted_dates(datetime, formatted)
+    datetime <- formatted
+  } else if (length(datetime) == 2) {
+    # Only NA (or "") means an open end. Anything else must be convertible.
+    is_open <- is.na(datetime)
+
+    if (date) {
+      formatted <- rep(NA_character_, 2)
+      for (i in which(!is_open)) {
+        formatted[i] <- get_Date(datetime[i])
+      }
+    } else {
+      datetime1 <- lapply(datetime, get_dateTime)
+      formatted <- vapply(
+        datetime1,
+        lubridate::format_ISO8601,
+        character(1),
+        usetz = "Z"
+      )
+      formatted[is_open] <- NA_character_
+    }
+
+    check_formatted_dates(datetime, formatted)
+    formatted[is_open] <- ".."
+    datetime <- paste0(formatted, collapse = "/")
   }
 
   return(datetime)
 }
+
+#' Check that non-missing time values were converted to dates
+#'
+#' Missing values are allowed (they become open ends). Any other value that
+#' did not convert to a date or date-time is an error, rather than being
+#' silently treated as an open end or sent to the API as-is.
+#'
+#' @param original The user-supplied time value(s).
+#' @param formatted The converted value(s), same length as `original`.
+#' @noRd
+#' @return `NULL`, invisibly. Errors if any value was not converted.
+check_formatted_dates <- function(original, formatted) {
+  is_open <- is.na(original)
+  bad <- !is_open &
+    (is.na(formatted) | !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", formatted))
+  if (any(bad)) {
+    stop(
+      "The following time value(s) could not be converted to a valid date ",
+      "or date-time: ",
+      paste(dQuote(as.character(original[bad]), q = FALSE), collapse = ", "),
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
 
 get_dateTime <- function(d) {
   temp_date <- tryCatch({
