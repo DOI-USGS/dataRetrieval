@@ -37,7 +37,10 @@ Authors@R: c(
             comment=c(ORCID = "0000-0003-2402-304X")),
     person("Matthew", "Conlon", role="ctb",
             email = "mconlon@usgs.gov",
-            comment=c(ORCID = "0000-0001-8266-9610")) 
+            comment=c(ORCID = "0000-0001-8266-9610")),
+    person("Anthony", "Martinez", role="ctb",
+            email = "ajmartinez@usgs.gov",
+            comment=c(ORCID = "0000-0002-4295-0261")) 
             )
 Description: Collection of functions to help retrieve U.S. Geological Survey
     and U.S. Environmental Protection Agency water quality and
