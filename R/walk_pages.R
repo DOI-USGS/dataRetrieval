@@ -85,6 +85,7 @@ next_req_url <- function(resp, req) {
   }
 
   log_rate_limit(resp)
+
   if ("links" %in% names(body)) {
     links <- body$links
     if (any(sapply(links, function(x) x$rel) == "next")) {
@@ -177,7 +178,7 @@ coerce_time_cols <- function(df, is_sf = FALSE) {
 }
 
 coerce_num_cols <- function(df, is_sf = FALSE) {
-  included_num_cols <- names(df)[names(df) %in% num_cols]
+  included_num_cols <- names(df)[names(df) %in% numeric_columns]
   if (length(included_num_cols) == 0) {
     return(df)
   }
@@ -195,12 +196,14 @@ coerce_num_cols <- function(df, is_sf = FALSE) {
 }
 
 log_rate_limit <- function(resp) {
-  if (Sys.getenv("API_USGS_PAT") != "") {
-    header_info <- httr2::resp_headers(resp)
-    message(
-      "Remaining requests this hour:",
-      header_info$`x-ratelimit-remaining`,
-      " "
-    )
+  header_info <- httr2::resp_headers(resp)
+  if ("x-ratelimit-remaining" %in% names(header_info)) {
+    if (isTRUE(getOption("dataRetrieval.verbose"))) {
+      message(
+        "Remaining requests this hour:",
+        header_info$`x-ratelimit-remaining`,
+        " "
+      )
+    }
   }
 }

@@ -1,7 +1,7 @@
 Package: dataRetrieval
 Type: Package
 Title: Retrieval Functions for USGS and EPA Hydrology and Water Quality Data
-Version: 2.7.28
+Version: 2.7.27.9000
 Authors@R: c(
     person("Laura", "DeCicco", role = c("aut","cre"),
             email = "ldecicco@usgs.gov",
@@ -38,7 +38,6 @@ Authors@R: c(
     person("Matthew", "Conlon", role="ctb",
             email = "mconlon@usgs.gov",
             comment=c(ORCID = "0000-0001-8266-9610")),
-            )
     person("Anthony", "Martinez", role="ctb",
             email = "ajmartinez@usgs.gov",
             comment=c(ORCID = "0000-0002-4295-0261")) 
@@ -64,13 +63,16 @@ Imports:
     whisker,
     sf,
     data.table,
-    rlang
+    rlang,
+    DBI,
+    duckdb,
+    dplyr
 Suggests:
     covr,
-    dplyr,
     knitr,
     rmarkdown,
-    testthat
+    testthat,
+    dbplyr
 Encoding: UTF-8
 BuildVignettes: true
 VignetteBuilder: knitr

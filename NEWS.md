@@ -1,5 +1,9 @@
 dataRetrieval 2.7.28
 ===================
+* Introduction of STAC service.
+* STAC requests use STAC_USGS_PAT, falling back to API_USGS_PAT. The DuckDB key is scoped to api.waterdata.usgs.gov, and the STAC limit check only runs when `dataRetrieval.verbose` is TRUE (using a 1-byte range request).
+* Added ability to turn off retrieval messages with `options("dataRetrieval.verbose" = FALSE)`
+* read_waterdata_combined_meta gets the `q` parameter for full text search
 * Time arguments that can't be converted to a date or date-time (for example `c("2026-10-01", "garbage")` or `c("2026-10-01", Inf)`) now return an informative error. Previously these were silently treated as open ends, sent to the API as-is, or dropped the time filter entirely. `NA` and `""` still mean an open end.
 
 dataRetrieval 2.7.27

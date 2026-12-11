@@ -9,6 +9,7 @@
 #' @param agency_name `r get_ogc_params("combined-metadata")$agency_name`
 #' @param monitoring_location_number `r get_ogc_params("combined-metadata")$monitoring_location_number`
 #' @param monitoring_location_name `r get_ogc_params("combined-metadata")$monitoring_location_name`
+#' @param id This can be either the time_series_id or field_measurements_series_id.
 #' @param district_code `r get_ogc_params("combined-metadata")$district_code`
 #' @param state_name `r get_ogc_params("combined-metadata")$state_name`
 #' @param county_code `r get_ogc_params("combined-metadata")$county_code`
@@ -83,6 +84,17 @@
 #' `r dataRetrieval:::get_properties_for_docs("combined-metadata", "field_measurement_id")`.
 #' The default (`NA`) will return all columns of the data.
 #' @param \dots Not used. Included to help differentiate official Water Data API arguments
+#' @param q Full-text search across the most relevant text fields for this collection
+#' (e.g. site name, identifier, number, state, county, and site type).
+#' Matching rules:
+#' - Case-insensitive, with prefix matching (e.g. poud matches POUDRE).
+#' - Words separated by spaces are AND'd together (all must match).
+#' - Terms separated by commas are OR'd together (any may match).
+#' - Common abbreviations are expanded, so river also matches sites stored as RV (and vice versa).
+#' Examples are:
+#' q=poudre - sites whose name/identifier starts with or contains poudre
+#' q=colorado river - sites matching both colorado and river/rv
+#' q=poudre,cache creek - sites matching poudre OR (cache AND creek/ck)
 #' from more seldom used, optional dataRetrieval-specific arguments.
 #' @inheritParams check_arguments_api
 #' @inheritParams check_arguments_non_api
@@ -131,6 +143,8 @@
 #'
 #' # parse individual thresholds lists:
 #' threshold_1 <- jsonlite::fromJSON(sites_inst$thresholds[3])
+#'
+#'poudre <- read_waterdata_combined_meta(q = "poudre")
 #'
 #' }
 read_waterdata_combined_meta <- function(
@@ -191,8 +205,10 @@ read_waterdata_combined_meta <- function(
   hole_constructed_depth = NA_character_,
   depth_source_code = NA_character_,
   properties = NA_character_,
+  q = NA_character_,
   skipGeometry = NA,
   bbox = NA,
+  id = NA,
   ...,
   convertType = getOption("dataRetrieval.convertType"),
   limit = getOption("dataRetrieval.limit"),
