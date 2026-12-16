@@ -32,6 +32,7 @@ variables:
   API_USGS_PAT: "${API_USGS_PAT}"
   STAC_USGS_PAT: "${STAC_USGS_PAT}"
   BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+  DOCKER_BUILDKIT: "0"
 
 build-image:
   stage: build
