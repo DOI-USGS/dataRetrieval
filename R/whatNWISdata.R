@@ -1,11 +1,8 @@
 #' USGS data availability
 #'
-#' Imports a table of available parameters, period of record, and count. See
-#' <https://waterservices.usgs.gov/docs/site-service/>
-#' for more information.
+#' Imports a table of available parameters, period of record, and count.
 #'
-#' @param \dots see <https://waterservices.usgs.gov/docs/site-service/>
-#' for a complete list of options.  A list of arguments can also be supplied.
+#' @param \dots A list of arguments can also be supplied.
 #' @param convertType logical, defaults to `TRUE`. If `TRUE`, the function will
 #' convert the data to dates, datetimes,
 #' numerics based on a standard algorithm. If false, everything is returned as a character

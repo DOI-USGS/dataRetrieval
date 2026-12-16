@@ -7,8 +7,7 @@
 whatNWISdata(..., convertType = TRUE, override_error = FALSE)
 }
 \arguments{
-\item{\dots}{see \url{https://waterservices.usgs.gov/docs/site-service/}
-for a complete list of options.  A list of arguments can also be supplied.}
+\item{\dots}{A list of arguments can also be supplied.}
 
 \item{convertType}{logical, defaults to \code{TRUE}. If \code{TRUE}, the function will
 convert the data to dates, datetimes,
@@ -63,9 +62,7 @@ queryTime \tab POSIXct \tab The time the data was returned \cr
 }
 }
 \description{
-Imports a table of available parameters, period of record, and count. See
-\url{https://waterservices.usgs.gov/docs/site-service/}
-for more information.
+Imports a table of available parameters, period of record, and count.
 }
 \details{
 This function requires users to create their own arguments

@@ -7,8 +7,7 @@
 whatNWISsites(..., override_error = FALSE)
 }
 \arguments{
-\item{\dots}{see \url{https://waterservices.usgs.gov/docs/site-service/}
-for a complete list of options. A list (or lists) can also be supplied.}
+\item{\dots}{A list (or lists) can also be supplied.}
 
 \item{override_error}{Logical parameter that allows users to run this
 function during the final stages of NWIS decommission. NWIS servers will be taken
@@ -36,9 +35,7 @@ queryTime \tab POSIXct \tab The time the data was returned \cr
 }
 }
 \description{
-Returns a list of sites from the NWIS web service. This function gets the data from:
-\url{https://waterservices.usgs.gov/docs/site-service/}.
-Mapper format is used
+Returns a list of sites from the NWIS web service.
 }
 \examples{
 

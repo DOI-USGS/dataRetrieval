@@ -1,11 +1,8 @@
 #' Site Data Import from NWIS
 #'
-#' Returns a list of sites from the NWIS web service. This function gets the data from:
-#' <https://waterservices.usgs.gov/docs/site-service/>.
-#' Mapper format is used
+#' Returns a list of sites from the NWIS web service.
 #'
-#' @param \dots see <https://waterservices.usgs.gov/docs/site-service/>
-#' for a complete list of options. A list (or lists) can also be supplied.
+#' @param \dots A list (or lists) can also be supplied.
 #' @param override_error Logical parameter that allows users to run this
 #' function during the final stages of NWIS decommission. NWIS servers will be taken
 #' offline February 22nd, 2027. Setting this parameter to `TRUE` should only

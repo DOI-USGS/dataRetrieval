@@ -1,7 +1,6 @@
 #' General Data Import from NWIS
 #'
 #' Returns data from the NWIS web service.
-#' Arguments to the function should be based on <https://waterservices.usgs.gov> service calls.
 #' See examples below for ideas of constructing queries.
 #'
 #' @param asDateTime logical, if `TRUE` returns date and time as POSIXct, if `FALSE`, Date
@@ -18,16 +17,13 @@
 #' function during the final stages of NWIS decommission. NWIS servers will be taken
 #' offline February 22nd, 2027. Setting this parameter to `TRUE` should only
 #' be used as a tool to convert readNWIS to read_waterdata functions.
-#' @param \dots see <https://waterservices.usgs.gov/docs/site-service/> for
-#' a complete list of options.  A
+#' @param \dots A
 #' list of arguments can also be supplied. One important argument to include is
 #' "service". Possible values are "iv"
 #' (for instantaneous),
 #' "dv" (for daily values),
 #' "site" (for site service), and "stat" (for
 #' statistics service).
-#' The statistics service has a limited selection of arguments
-#' (see <https://waterservices.usgs.gov/docs/site-service/>).
 #'
 #' @details This function requires users to create their own arguments
 #' based on the NWIS web services. It is a more complicated function to use

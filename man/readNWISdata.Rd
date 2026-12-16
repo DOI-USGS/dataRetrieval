@@ -13,16 +13,13 @@ readNWISdata(
 )
 }
 \arguments{
-\item{\dots}{see \url{https://waterservices.usgs.gov/docs/site-service/} for
-a complete list of options.  A
+\item{\dots}{A
 list of arguments can also be supplied. One important argument to include is
 "service". Possible values are "iv"
 (for instantaneous),
 "dv" (for daily values),
 "site" (for site service), and "stat" (for
-statistics service).
-The statistics service has a limited selection of arguments
-(see \url{https://waterservices.usgs.gov/docs/site-service/}).}
+statistics service).}
 
 \item{asDateTime}{logical, if \code{TRUE} returns date and time as POSIXct, if \code{FALSE}, Date}
 
@@ -75,7 +72,6 @@ queryTime \tab POSIXct \tab The time the data was returned \cr
 }
 \description{
 Returns data from the NWIS web service.
-Arguments to the function should be based on \url{https://waterservices.usgs.gov} service calls.
 See examples below for ideas of constructing queries.
 }
 \details{
