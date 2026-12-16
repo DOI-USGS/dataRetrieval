@@ -1,0 +1,140 @@
+---
+title: "Join by closest date"
+output: 
+  rmarkdown::html_vignette:
+    toc: true
+    fig_caption: yes
+    fig_height: 4
+    fig_width: 7
+vignette: >
+  %\VignetteIndexEntry{Join by closest date}
+  \usepackage[utf8]{inputenc}
+  %\VignetteDepends{dplyr}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options: 
+  chunk_output_type: console
+---
+
+
+
+```{r setup, include=FALSE}
+library(knitr)
+library(dplyr)
+
+knitr::opts_chunk$set(echo = TRUE, 
+                      eval = TRUE,
+                      warning = FALSE, 
+                      message = FALSE,
+                      fig.height=5,
+                      fig.width=7)
+
+
+```
+
+Increasingly there are high frequency sensor data available for water quality data. There's a need to join the sensor and discrete data by the closest time. 
+
+This article will discuss how to do that using the `data.table` package. 
+
+Let's look at site "01646500", and a nearby site with a real-time nitrate-plus-nitrite sensor. Our goal is to get the discharge and nitrate-plus-nitrite sensor data aligned with the discrete water quality samples.
+
+```{r getData}
+library(dataRetrieval)
+
+site_uv <- "USGS-01646500"
+site_samples <- "USGS-01646580"
+pcode_uv <- "99133"
+pcode_samples <- "00631"
+start_date <- as.Date("2018-01-01")
+end_date <- as.Date("2020-01-01")
+
+samples_data <- read_waterdata_samples(
+  monitoringLocationIdentifier = site_samples,
+  usgsPCode = pcode_samples, 
+  activityStartDateUpper = end_date,
+  activityStartDateLower = start_date,
+  dataProfile = "fullphyschem")
+
+uv_data <- read_waterdata_continuous_bulk(monitoring_location_id = site_uv)
+
+```
+
+
+Next we'll clean up the data to make it easy to follow in this tutorial. 
+
+```{r trimsamplesdata}
+samples_trim <- samples_data |> 
+  filter(Activity_TypeCode == "Sample-Routine",
+         !is.na(Activity_StartDateTime)) |> 
+  select(samples_date = Activity_StartDateTime,
+         val_samples = Result_Measure,
+         det_txt = Result_ResultDetectionCondition)
+
+uv_data <- uv_data |> 
+  filter(parameter_code == pcode_uv,
+         time <= max(samples_trim$samples_date),
+         time >= min(samples_trim$samples_date))
+
+```
+
+```{r showsamplestrim, echo=FALSE}
+knitr::kable(head(samples_trim))
+```
+
+Finally, we'll use the `data.table` package to do a join to the nearest date. The code to do that is here:
+
+```{r}
+library(data.table)
+
+setDT(samples_trim)[, join_date := samples_date]
+
+setDT(uv_data)[, join_date := time]
+
+closest_dt <- uv_data[samples_trim, on = .(join_date), roll = "nearest"]
+```
+
+`closest_dt` is a `data.table` object. It similar to a data.frame, but not identical. We can convert it to a data.frame and then use `dplyr` commands. Note: the whole analysis can be done via `data.table`, but most examples in `dataRetrieval` have used `dplyr`, which is why we bring it back to data.frame. `dplyr` also has a `join_by(closest())` option, but it is more complicated because you can only specify the closeness in either the forward or backwards direction (and we want either direction).
+
+We can calculate "delta_time" - the difference in time between the uv and samples data. We'll probably want to add a threshold that we don't join values if they are too far apart in time. In this example, if the difference is greater than 24 hours, we'll substitute `NA`.
+
+```{r}
+samples_closest <- data.frame(closest_dt) |> 
+  mutate(delta_time = difftime(samples_date, time, 
+                               units = "hours"),
+         val_uv = if_else(abs(as.numeric(delta_time)) >= 24, NA, value)) |> 
+  select(-join_date)
+
+```
+
+
+```{r showsamplesClosest, echo=FALSE}
+knitr::kable(head(samples_closest))
+```
+
+Here are a few plots to show the applications of these joins:
+
+```{r}
+library(ggplot2)
+
+ggplot(data = samples_closest) +
+  geom_point(aes(x = val_uv, y = val_samples)) +
+  theme_bw() +
+  xlab("Sensor") +
+  ylab("Discrete")
+
+```
+
+
+```{r}
+ggplot() +
+  geom_line(data = uv_data,
+            aes(x = time, value),
+            color = "lightgrey") +
+  geom_point(data = samples_closest,
+             aes(x = samples_date, y = val_samples),
+             color= "red") +
+  theme_bw() +
+  ggtitle("Red dots = discrete samples, grey lines = continuous sensor") +
+  xlab("") +
+  ylab("Concentration")
+
+```
