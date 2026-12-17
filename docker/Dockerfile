@@ -1,4 +1,6 @@
-FROM code.chs.usgs.gov:5001/ctek/docker/r-lang/r-base:4.6
+ARG INTERNAL_GITLAB_REPO
+
+FROM ${INTERNAL_GITLAB_REPO}/ctek/docker/r-lang/r-base:4.6
 
 # System dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
