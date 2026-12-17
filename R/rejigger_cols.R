@@ -35,6 +35,11 @@ rejigger_cols <- function(df, properties, output_id) {
   } else {
     names(df)[(names(df) == "id")] <- output_id
   }
+
+  if (inherits(df, "sf")) {
+    df <- sf::st_set_agr(x = df, value = sf::NA_agr_)
+  }
+
   df
 }
 
