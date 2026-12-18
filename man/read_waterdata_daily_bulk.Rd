@@ -109,31 +109,31 @@ df <- read_waterdata_daily_bulk(
 nrow(df)
 
 # Multiple sites:
-# df_2 <- read_waterdata_daily_bulk(
-#     monitoring_location_id = c("USGS-01435000",
-#                                "USGS-05406360")
-# )
-# nrow(df_2)
+df_2 <- read_waterdata_daily_bulk(
+    monitoring_location_id = c("USGS-01435000",
+                               "USGS-05406360")
+)
+nrow(df_2)
 
 # Multiple sites, limited parameter_codes:
-# df_3 <- read_waterdata_daily_bulk(
-#     monitoring_location_id = c("USGS-01435000",
-#                                "USGS-05406360"),
-#     parameter_code = c("00060", "00065")
-# )
-# nrow(df_3)
-# range(df_3$time)
+df_3 <- read_waterdata_daily_bulk(
+    monitoring_location_id = c("USGS-01435000",
+                               "USGS-05406360"),
+    parameter_code = c("00060", "00065")
+)
+nrow(df_3)
+range(df_3$time)
 
 # Multiple sites, limited parameter_codes, limited time:
-# df_4 <- read_waterdata_daily_bulk(
-#     monitoring_location_id = c("USGS-01435000",
-#                                "USGS-05406360"),
-#     parameter_code = c("00060", "00065"),
-#     time = c("1960-01-01", "2010-01-01"),
-#     approval_status = "Approved"
-# )
-# nrow(df_4)
-# range(df_4$time)
+df_4 <- read_waterdata_daily_bulk(
+    monitoring_location_id = c("USGS-01435000",
+                               "USGS-05406360"),
+    parameter_code = c("00060", "00065"),
+    time = c("1960-01-01", "2010-01-01"),
+    approval_status = "Approved"
+)
+nrow(df_4)
+range(df_4$time)
 
 # HUCs
 # df_huc <- read_waterdata_daily_bulk(

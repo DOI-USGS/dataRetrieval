@@ -269,7 +269,7 @@ vector structured: c(xmin,ymin,xmax,ymax).
 Another way to think of it is c(Western-most longitude,
 Southern-most latitude, Eastern-most longitude, Northern-most longitude).}
 
-\item{id}{This can be either the time_series_id or field_measurements_series_id.}
+\item{id}{This can be either a time_series_id or field_measurements_series_id.}
 
 \item{\dots}{Not used. Included to help differentiate official Water Data API arguments}
 
