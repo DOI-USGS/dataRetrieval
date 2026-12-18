@@ -18,9 +18,7 @@ See: https://api.waterdata.usgs.gov/signup"
     "dataRetrieval ",
     dataRetrieval_version,
     "
-Extended Documentation: https://doi-usgs.github.io/dataRetrieval
-Learn about the new functions that are replacing NWIS functions here:
-https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html",
+Extended Documentation: https://doi-usgs.github.io/dataRetrieval",
     token_message
   )
 }
