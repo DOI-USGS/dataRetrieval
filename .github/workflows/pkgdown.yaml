@@ -67,7 +67,6 @@ jobs:
       - name: Create public directory
         run: |
           mkdir public
-          export API_USGS_PAT
       - name: Build site
         run: |
           pkgdown::build_site(override = list(destination = "public")) |
