@@ -35,9 +35,7 @@ jobs:
 
       - uses: r-lib/actions/setup-pandoc@c6178d05aef005a2788bc10798a4d032d5212bc2
 
-      - uses: r-lib/actions/setup-r@663f56495e70a58a82aee4c5281c7fa261c63658
-        with:
-          use-public-rspm: true
+      - uses: r-lib/actions/setup-r@3a1a90f228ef385997a129f3a8b1e0f39b0203c8
 
       - uses: r-lib/actions/setup-r-dependencies@8efa4208c1e4a4837731d3c22011c7550205df2f
         with:
