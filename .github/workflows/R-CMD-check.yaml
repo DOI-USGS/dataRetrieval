@@ -11,13 +11,12 @@ permissions: read-all
 jobs:
   R-CMD-check:
     runs-on: ubuntu-latest
-
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
     environment: CI_config
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       API_USGS_PAT: ${{ secrets.API_USGS_PAT }}
+      STAC_USGS_PAT: ${{ secrets.STAC_USGS_PAT }}
       R_KEEP_PKG_SOURCE: yes
       CUSTOM_DR_UA: 'GitHub_CI'
       _R_CHECK_DONTTEST_EXAMPLES_: false
@@ -37,5 +36,4 @@ jobs:
 
       - uses: r-lib/actions/check-r-package@3e56ca41aa267855f36891af7a495d24bfaa8373
         with:
-          upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf", "--as-cran")'
