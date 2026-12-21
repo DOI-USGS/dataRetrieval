@@ -31,13 +31,11 @@ jobs:
       API_USGS_PAT: ${{ secrets.API_USGS_PAT }}
       CUSTOM_DR_UA: 'GitHub_CI'
     steps:
-      - uses: actions/checkout@581d62f320f2a4043a1ea6ac77290c60d27485cc
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - uses: r-lib/actions/setup-pandoc@473c68190595b311a74f208fba61a8d8c0d4c247
+      - uses: r-lib/actions/setup-pandoc@c6178d05aef005a2788bc10798a4d032d5212bc2
 
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05
-        with:
-          use-public-rspm: true
+      - uses: r-lib/actions/setup-r@3a1a90f228ef385997a129f3a8b1e0f39b0203c8
 
       - uses: r-lib/actions/setup-r-dependencies@8efa4208c1e4a4837731d3c22011c7550205df2f
         with:
@@ -80,7 +78,7 @@ jobs:
       - name: Render Quarto Project
         uses: quarto-dev/quarto-actions/render@87b35bb88b36317fa36b5189e9553b4164a5c5a3
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        uses: actions/upload-pages-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           path: ./public
   # Deployment job

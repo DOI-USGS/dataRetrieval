@@ -35,6 +35,7 @@ context("importWQP_noCRAN")
 
 test_that("External WQP tests", {
   testthat::skip_on_cran()
+  testthat::skip_on_ci()
 
   url2 <- constructWQPURL("USGS-01594440", "01075", "", "", legacy = TRUE)
   rawSample2 <- suppressWarnings(importWQP(url2))

@@ -1,3 +1,18 @@
+#' Coordinate the request and retrieval of STAC calls
+#'
+#' @param args arguments from individual functions
+#' @param data_type Data type returned from ts_meta. This is used
+#' in the add_non_stac_search.
+#' @param collections Collection name. Currently is daily, continuous, ratings.
+#' @param site_limits Set a limit to how many sites will be returned
+#' @param memory_MB_limit If the returned data is roughly bigger than
+#' this argument, then the function will error out. Increasing this value
+#' will allow bigger queries to be retrieved from the STAC search.
+#' Default is 1024.
+
+#'
+#' @noRd
+#' @return data.frame with attributes
 get_stac_data <- function(
   args,
   data_type,

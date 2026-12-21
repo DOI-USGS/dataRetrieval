@@ -40,7 +40,7 @@
 #'     output_returned = "files",
 #'     download_structure = "collection_folder")
 #'
-#' log_stac_limit()
+#' log_limit("STAC")
 #'
 #' file_out_dane <- tempdir()
 #' dane_county_features <- search_stac(
@@ -50,7 +50,7 @@
 #'     collections = "daily",
 #'     end_datetime = c("2026-10-01", NA)
 #' )
-#' log_stac_limit()
+#' log_limit("STAC")
 #'
 #' files_out_county <- download_stac(
 #'   features = dane_county_features,
@@ -58,7 +58,7 @@
 #'   download_structure = "hive",
 #'   output_returned = "directory")
 #'
-#' log_stac_limit()
+#' log_limit("STAC")
 #'
 #' }
 download_stac <- function(

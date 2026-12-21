@@ -45,7 +45,7 @@ features <- search_stac(
 #    dplyr::collect()
 #
 # summarize_data
-# log_stac_limit()
+# log_limit("STAC")
 # DBI::dbDisconnect(con_1)
 
 #########################################################
@@ -65,6 +65,7 @@ local_path <- download_stac(
 # log_stac_limit()
 #
 # DBI::dbDisconnect(con_2)
+# log_limit("STAC")
 
 }
 \dontshow{\}) # examplesIf}

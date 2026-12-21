@@ -145,7 +145,7 @@ reference:
       - initial_connection
       - open_stac_parquet
       - fix_continuous_overlap
-      - log_stac_limit
+      - log_limit
       - count_data
   - title: Helper functions
     contents:

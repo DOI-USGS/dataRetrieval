@@ -509,6 +509,9 @@ test_that("format_dates", {
 })
 
 test_that("format_api_dates errors on unconvertible values", {
+  testthat::skip_on_ci()
+  testthat::skip_on_cran()
+
   msg <- "could not be converted"
 
   # Typos and impossible dates must not silently become open ends

@@ -170,7 +170,7 @@ What does it mean to "lazily load the data?" A connection is established to the 
 
 The function `search_stac` lets us search the STAC. Available arguments are similar to those found in `read_waterdata_monitoring_location`. In this example, we're querying for all the daily STAC data available for Dane County, Wisconsin:
 
-```{r search1}
+```{r search1, eval=FALSE}
 features_county <- search_stac(
     county_name = "Dane County",
     state_name = "Wisconsin",
@@ -183,7 +183,7 @@ The result of this function is a list with all the information that the next set
 
 You might notice that the filtering arguments in the `search_stac` function are based only on the site information, not the data that the site has collected. If you want to narrow down the sites based on the type of data they have, use the original `read_waterdata_combined_meta`. For example, the "features_county" object above returned 67 sites in Dane County, WI that were considered "Stream" sites. But those sites could have any kind of data, and maybe we only want daily orthophosphate (parameter_code = "00671"). We can reduce the number of sites from 67 to 11 by starting with the `read_waterdata_combined_meta` function:
 
-```{r search2}
+```{r search2, eval=FALSE}
 just_ortho <- read_waterdata_combined_meta(
     county_name = "Dane County",
     state_name = "Wisconsin",
