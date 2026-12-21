@@ -1,3 +1,11 @@
+dataRetrieval 2.7.28
+===================
+* Introduction of STAC service. See "Introducing STAC functions" vignette.
+* STAC requests use STAC_USGS_PAT, falling back to API_USGS_PAT when STAC_USGS_PAT is not available. 
+* Added ability to turn off retrieval messages with `options("dataRetrieval.verbose" = FALSE)`
+* read_waterdata_combined_meta gets the `q` parameter for full text search
+* Time arguments that can't be converted to a date or date-time (for example `c("2026-10-01", "garbage")` or `c("2026-10-01", Inf)`) now return an informative error. Previously these were silently treated as open ends, sent to the API as-is, or dropped the time filter entirely. `NA` and `""` still mean an open end.
+
 dataRetrieval 2.7.27
 ===================
 * All NWIS functions will now error out by default. NWIS servers will be taken offline February 22nd, 2027. Use override_error = TRUE to temporarily override this error. 
@@ -46,7 +54,7 @@ dataRetrieval 2.7.24
 ===================
 * Let dataRetrieval take care of chunking up requests by monitoring_location_id.
 * Fixed bug causing some character columns in importWQP to be numeric
-* Fixed bug causing open ended date requests in waterdata funcitons to 
+* Fixed bug causing open ended date requests in waterdata functions to 
 return full period of record.
 
 dataRetrieval 2.7.23
@@ -60,7 +68,7 @@ dataRetrieval 2.7.23
 * Updated next_req_url to allow paging through /statistics API output
 * Added deprecation message to readNWISstat function
 * Improved time documentation for waterdata functions
-* Specify "UTC" attribute for returned time for waterdata functinos
+* Specify "UTC" attribute for returned time for waterdata functions
 * Added options("dataRetrieval.attach_request" = TRUE) as default to attach the 
 request object as an attribute to the returned data frames. Setting 
 options("dataRetrieval.attach_request" = FALSE) will return a data frame without
@@ -116,7 +124,7 @@ new USGS web services.
 dataRetrieval 2.7.18
 ===================
 * Switched from httr to httr2
-* Added a way to include a custom user-agent suffix via an enviornmental variable "CUSTOM_DR_UA"
+* Added a way to include a custom user-agent suffix via an environmental variable "CUSTOM_DR_UA"
 * Added function for USGS discrete data samples_data service: read_USGS_samples
 * Restructured stateCdLookup and countyCdLookup to use web services that only
 list states and counties that have water quality data.
@@ -219,7 +227,7 @@ dataRetrieval 2.7.0
 * Converted WaterML2 code from XML to XML2 dependency. NOTE: The output of this the parseWaterML2 function has changed. This is a first step to a more robust WaterML2 parser
 * Added new Water Quality Portal features: whatWQPmetrics, whatWQPdata, whatWQPsamples
 * Bug fix on converting GET -> POST
-* Bug fix on state abbrieviations
+* Bug fix on state abbreviations
 * Minor updates to internal code to improve efficiencies.
 
 dataRetrieval 2.6.3
@@ -288,7 +296,7 @@ dataRetrieval 2.0.2
 dataRetrieval 2.0.1
 ===========
 * Removed deprecated functions.
-* Added siteInfo and variableInfo dataframe attributes to all data retrival functions
+* Added siteInfo and variableInfo dataframe attributes to all data retrieval functions
 * Improved help files
 * Added data file (pCodeToName) that shows the association of USGS parameter code to characteristicName
 

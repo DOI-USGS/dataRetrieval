@@ -2,7 +2,7 @@
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
   push:
-    branches: [main]
+    branches: main
 
 name: pkgdown
 
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   pkgdown:
-    if: github.repository == 'DOI-USGS/dataRetrieval'
+    # if: github.repository == 'DOI-USGS/dataRetrieval' 
     runs-on: ubuntu-latest
     # Only restrict concurrency for non-PR jobs
     environment: CI_config
@@ -31,15 +31,13 @@ jobs:
       API_USGS_PAT: ${{ secrets.API_USGS_PAT }}
       CUSTOM_DR_UA: 'GitHub_CI'
     steps:
-      - uses: actions/checkout@581d62f320f2a4043a1ea6ac77290c60d27485cc
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - uses: r-lib/actions/setup-pandoc@473c68190595b311a74f208fba61a8d8c0d4c247
+      - uses: r-lib/actions/setup-pandoc@c6178d05aef005a2788bc10798a4d032d5212bc2
 
-      - uses: r-lib/actions/setup-r@473c68190595b311a74f208fba61a8d8c0d4c247
-        with:
-          use-public-rspm: true
+      - uses: r-lib/actions/setup-r@3a1a90f228ef385997a129f3a8b1e0f39b0203c8
 
-      - uses: r-lib/actions/setup-r-dependencies@473c68190595b311a74f208fba61a8d8c0d4c247
+      - uses: r-lib/actions/setup-r-dependencies@8efa4208c1e4a4837731d3c22011c7550205df2f
         with:
           extra-packages: |
             any::pkgdown
@@ -57,7 +55,7 @@ jobs:
             local::.
           needs: website
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -76,11 +74,11 @@ jobs:
           file.copy(from = "./public/articles/logo.png", to = "./public/news/logo.png")
         shell: Rscript {0}
       - name: Set up Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
+        uses: quarto-dev/quarto-actions/setup@3e5a86f3ef0b520f38984b4e5c84f068f61f2a64
       - name: Render Quarto Project
-        uses: quarto-dev/quarto-actions/render@v2
+        uses: quarto-dev/quarto-actions/render@87b35bb88b36317fa36b5189e9553b4164a5c5a3
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        uses: actions/upload-pages-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           path: ./public
   # Deployment job

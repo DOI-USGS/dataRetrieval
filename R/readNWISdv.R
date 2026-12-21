@@ -1,7 +1,5 @@
 #' Daily Value USGS NWIS Data Retrieval
 #'
-#' Imports data from NWIS daily web service. This function gets the data from here:
-#' <https://waterservices.usgs.gov/docs/dv-service/daily-values-service-details/>
 #' Inputs to this function are just USGS site ids, USGS parameter codes,
 #' USGS statistic codes, and start and end date. For a more complex query, use [readNWISdata()],
 #' with an argument service = "dv".
@@ -11,9 +9,6 @@
 #' is available for a USGS site. The column data_type_cd with the values "dv"
 #' returned from [whatNWISdata()]) are available from this service.
 #'
-#' More information on the web service can be found here:
-#' <https://waterservices.usgs.gov/test-tools>, choosing the
-#' "Daily Value Service".
 #'
 #' @param siteNumbers character USGS site number.  This is usually an 8 digit number.
 #' Multiple sites can be requested with a character vector.

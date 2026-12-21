@@ -29,9 +29,12 @@ knitr::opts_chunk$set(echo = TRUE,
 
 ```
 
+⚠️ Attention! Most if not all of the code in this vignette is not needed if using the new [STAC](STAC_Introduction.html) set of functions. ⚠️
+
+
 There is an increasing amount of continuous data available from the USGS. Continuous data are collected via automated sensors installed at a monitoring location. They are collected at a high frequency and often at a fixed 15-minute interval. Depending on the specific monitoring location, the data may be transmitted automatically via telemetry and be available on WDFN within minutes of collection, while other times the delivery of data may be delayed if the monitoring location does not have the capacity to automatically transmit data. Continuous data are described by parameter name and parameter code (pcode). These data might also be referred to as "instantaneous values" or "IV".
 
-The current service that delivers this data only allows up to 3 years of continuous data to be requested at once. We will update this article if that limitation changes, or if alternative more efficient workflows become available. In the meantime, here are two ways in which you could request full period of record set of continuous data. Let's walk through a couple of ways to get a lot of continuous data
+The OGC service that delivers this data to `read_waterdata_continuous` only allows up to 3 years of continuous data to be requested at once. We will update this article if that limitation changes, or if alternative more efficient workflows become available. In the meantime, here are two ways in which you could request full period of record set of continuous data. Let's walk through a couple of ways to get a lot of continuous data
 
 If you are running on a fairly standard laptop, feel free to make requests in parallel. If you are running on a supercomputer or HPC type environment, your requests will be stopped/killed. There may be techniques to not overwhelm the system, contact comptools@usgs.gov if you need help figuring that out.
 

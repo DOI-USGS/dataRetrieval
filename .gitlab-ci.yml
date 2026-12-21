@@ -29,8 +29,39 @@ variables:
   NOT_CRAN: "true"
   PAGES_OUTDIR: "$CI_PROJECT_DIR/public"
   CUSTOM_DR_UA: "GitLab_CI"
-  API_USGS_PAT: "${API_USGS_PAT}"
-  BUILDX_NO_DEFAULT_ATTESTATIONS: 1
+  DOCKER_BUILDKIT: "0"
+
+build-image:
+  stage: build
+  cache: []
+  tags:
+    - chs-shared
+    - dind
+  image: ${DEVOPS_REGISTRY}usgs/docker:29
+  services:
+    - name: ${DEVOPS_REGISTRY}usgs/docker:29-dind
+      alias: docker
+  variables:
+    IMAGE_SHA: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA}
+    BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+  rules:
+    - changes:
+        - docker/Dockerfile
+        - .gitlab-ci.yml
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker pull ${CI_REGISTRY_IMAGE}:latest || true
+    - |
+      docker build \
+        --build-arg INTERNAL_GITLAB_REPO="$INTERNAL_GITLAB_REPO" \
+        -f docker/Dockerfile \
+        -t "$IMAGE_SHA" . 
+    - docker push "$IMAGE_SHA"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$IMAGE_SHA" "${CI_REGISTRY_IMAGE}:latest"
+        docker push "${CI_REGISTRY_IMAGE}:latest"
+      fi
 
 build-package:
   stage: build-package
@@ -42,26 +73,7 @@ build-package:
     paths:
       - "*.tar.gz"
     expire_in: 1 day
-
-build-image:
-  stage: build
-  cache: []
-  tags:
-    - chs-shared
-    - dind
-  image: ${DEVOPS_REGISTRY}usgs/docker:29
-  services:
-  - name: ${DEVOPS_REGISTRY}usgs/docker:29-dind
-    alias: docker
-  script:
-    - echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin $CI_REGISTRY
-    - docker pull ${CI_REGISTRY_IMAGE}:latest || true
-    - docker build --cache-from ${CI_REGISTRY_IMAGE}:latest -t ${CI_REGISTRY_IMAGE}:latest -t ${CI_REGISTRY_IMAGE}:BUILD_${CI_COMMIT_SHORT_SHA} -f docker/Dockerfile .
-    # If this is building a git tag, also push the corresponding docker tag
-    - if [ -n "${CI_COMMIT_TAG}" ]; then docker tag "${CI_REGISTRY_IMAGE}:BUILD_${CI_COMMIT_SHORT_SHA}" "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}"; fi
-    - docker push --all-tags ${CI_REGISTRY_IMAGE}
-
-
+    
 buildcheck:
   image: ${CI_REGISTRY_IMAGE}:latest
   stage: check

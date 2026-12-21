@@ -361,7 +361,7 @@ https://doi-usgs.github.io/dataRetrieval/articles/read_waterdata_functions.html"
 #' indicates the end of the period
 #' the statistics will be computed over.  The same restrictions as startDate apply.
 #' @param convertType logical, defaults to `TRUE`. If `TRUE`, the function will convert the data to
-#' numerics based on a standard algorithm. Years, months, and days (if appliccable) are also returned as numerics
+#' numerics based on a standard algorithm. Years, months, and days (if applicable) are also returned as numerics
 #' in separate columns.  If convertType is false, everything is returned as a character.
 #' @param statReportType character time division for statistics: daily, monthly, or annual.  Default is daily.
 #' Note that daily provides statistics for each calendar day over the specified range

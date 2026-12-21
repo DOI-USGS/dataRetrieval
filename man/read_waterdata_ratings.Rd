@@ -10,6 +10,9 @@ read_waterdata_ratings(
   file_path = tempdir(),
   bbox = NA,
   datetime = NA_character_,
+  updated = NA_character_,
+  agency_code = NA_character_,
+  monitoring_location_number = NA_character_,
   ...,
   limit = 10000,
   download_and_parse = TRUE
@@ -22,7 +25,7 @@ agency code of the agency responsible for the monitoring location (e.g. USGS)
 with the ID number of the monitoring location (e.g. 02238500), separated by
 a hyphen (e.g. USGS-02238500).}
 
-\item{file_type}{Rating file time. Could be any of "exsa", "corr", or "base".
+\item{file_type}{Rating file type Could be any of "exsa", "corr", or "base".
 If \code{file_type} is "base" then the columns are
 INDEP, typically the gage height, in feet; DEP, typically the streamflow,
 in cubic feet per second; and STOR, where "*" indicates that the pair are
@@ -46,6 +49,13 @@ Southern-most latitude, Eastern-most longitude, Northern-most longitude).}
 \item{datetime}{Only return items that have a temporal property that
 intersects this value. Either a date-time or an interval, open or closed.
 See Details below.}
+
+\item{updated}{When the rating file was last updated (ISO 8601, UTC).
+Either a date-time or an interval, open or closed. See Details below.}
+
+\item{agency_code}{Agency that operates the monitoring location (e.g. USGS).}
+
+\item{monitoring_location_number}{Site number without the agency prefix (e.g. 01451500).}
 
 \item{\dots}{Not used.}
 
@@ -120,7 +130,11 @@ bbox_query <- read_waterdata_ratings(bbox = bbox,
                                      download_and_parse = FALSE)
 length(bbox_query)
 recent_query <- read_waterdata_ratings(bbox = bbox,
-                                       datetime = c(Sys.Date()-7, NA),
+                                       datetime = c(Sys.Date()-24, NA),
+                                       download_and_parse = FALSE)
+
+recent_query_up <- read_waterdata_ratings(bbox = bbox,
+                                       updated = c(Sys.Date()-24, NA),
                                        download_and_parse = FALSE)
 }
 \dontshow{\}) # examplesIf}

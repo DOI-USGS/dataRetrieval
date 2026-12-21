@@ -22,6 +22,7 @@ options(continue = " ",
 
 knitr::opts_chunk$set(
   echo = TRUE,
+  eval = FALSE,
   message = FALSE,
   warning = FALSE,
   fig.height = 4,
@@ -33,211 +34,188 @@ knitr::opts_chunk$set(
 
 ### Agency Codes
 
-`r dataRetrieval:::get_description("agency-codes")`
+Code identifying the agency or organization used for site information, data sources, and permitting agencies. Agency codes are fixed values assigned by the National Water Information System (NWIS).
 
 ```{r}
 agency_codes <- read_waterdata_metadata("agency-codes")
-head(agency_codes)
 ```
 
 ### Altitude Datums
 
-`r dataRetrieval:::get_description("altitude-datums")`
+The recommended vertical datum is NAVD88 (North American Vertical Datum of 1988) where applicable as stated in Office of Information Technical Memo 2002.01. NGVD29 (National Geodetic Vertical Datum of 1929) and NAVD88 are the only datums that can be converted on output. NWIS uses the North American Vertical Datum Conversions (VERTCON) of the National Geodetic Survey to convert from NGVD29 to NAVD88 or vice versa. Conversions to or from other vertical datums are not available.
 
 ```{r}
 altitude_datums <- read_waterdata_metadata("altitude-datums")
-head(altitude_datums)
 ```
 
 
 ### Aquifer Codes
 
-`r dataRetrieval:::get_description("aquifer-codes")`
+Local aquifers in USGS data are identified by an aquifer name and geohydrologic unit code (a three-digit number related to the age of the formation, followed by a 4 or 5 character abbreviation for the geologic unit or aquifer name). For the age of formation (aquifer age), generally the smaller the number represents the younger the geohydrologic unit. Aquifer names and the definition of an aquifer can be very subjective. One rock unit may be called different aquifer names by different people. Local aquifers and layered aquifers are often grouped into larger named regional aquifers or aquifer systems. For example, the National Northern Atlantic Coastal Plain aquifer system (National aquifer) consists of five layered regional aquifers. Each regional aquifer is divided into two or more aquifers which may have a different name in each of the states in which the aquifer is found.
 
 ```{r}
 aquifer_codes <- read_waterdata_metadata("aquifer-codes")
-head(aquifer_codes)
 ```
 
 ### Aquifer Types
 
-`r dataRetrieval:::get_description("aquifer-types")`
+Groundwater occurs in aquifers under two different conditions. Where water only partly fills an aquifer, the upper surface is free to rise and decline. These aquifers are referred to as unconfined (or water-table) aquifers. Where water completely fills an aquifer that is overlain by a confining bed, the aquifer is referred to as a confined (or artesian) aquifer. When a confined aquifer is penetrated by a well, the water level in the well will rise above the top of the aquifer (but not necessarily above land surface).
 
 ```{r}
 aquifer_types <- read_waterdata_metadata("aquifer-types")
-head(aquifer_types)
 ```
 
 ### Coordinate Accuracy Codes
 
-`r dataRetrieval:::get_description("coordinate-accuracy-codes")`
+Appropriate code on the schedule to indicate the accuracy of the latitude-longitude values.
 
 ```{r}
 coordinate_accuracy_codes <- read_waterdata_metadata("coordinate-accuracy-codes")
-head(coordinate_accuracy_codes)
 ```
 
 ### Coordinate Datum Codes
 
-`r dataRetrieval:::get_description("coordinate-accuracy-codes")`
+Appropriate code on the schedule to indicate the accuracy of the latitude-longitude values.
 
 ```{r}
 coordinate_datum_codes <- read_waterdata_metadata("coordinate-datum-codes")
-head(coordinate_datum_codes)
 ```
 
 ### Coordinate Method Codes
 
-`r dataRetrieval:::get_description("coordinate-method-codes")`
+Methods used to determine latitude-longitude values.
 
 ```{r}
 coordinate_method_codes <- read_waterdata_metadata("coordinate-method-codes")
-head(coordinate_method_codes)
 ```
 
 ### Country Identifiers
 
-`r dataRetrieval:::get_description("countries")`
+FIPS country codes and names.
 
 ```{r}
 countries <- read_waterdata_metadata("countries")
-head(countries)
 ```
 
 ### County Identifiers
 
-`r dataRetrieval:::get_description("counties")`
+The name of the county or county equivalent (parish, borough, planning reagion, etc.) in which the site is located. List includes Census Bureau FIPS county codes, names and associated Country and State.
 
 ```{r}
 counties <- read_waterdata_metadata("counties")
-head(counties)
 ```
 
 ### Hydrologic Unit Codes
 
-`r dataRetrieval:::get_description("hydrologic-unit-codes")`
+Hydrologic units are geographic areas representing part or all of a surface drainage basin or distinct hydrologic feature identified by a unique number (HUC), and a name. The United States is divided and sub-divided into successively smaller hydrologic units which are classified into four levels: regions, sub-regions, accounting units, and cataloging units. 
 
 ```{r}
 huc_codes <- read_waterdata_metadata("hydrologic-unit-codes")
-head(huc_codes)
 ```
 
 
 ### Medium Codes
 
-`r dataRetrieval:::get_description("medium-codes")`
+Medium refers to the specific environmental medium from which the sample was collected. Medium type differs from site type because one site type, such as surface water, could have data for several media, such as water, bottom sediment, fish tissue, and others.
 
 ```{r}
 medium_codes <- read_waterdata_metadata("medium-codes")
-head(medium_codes)
 ```
 
 ### Methods
 
-`r dataRetrieval:::get_description("methods")`
+Water measurement or water-quality analytical methods. Codes and descriptions defining a method for calculating or measuring the value of a water quality or quantity parameter. Method codes are associated with one or many parameter codes.
 
 ```{r}
 methods <- read_waterdata_metadata("methods")
-head(methods)
 ```
 
 ### Method Categories
 
-`r dataRetrieval:::get_description("method-categories")`
+Categorical standards for methods describing the associated data’s appropriateness for an intended use.
 
 ```{r}
 method_categories <- read_waterdata_metadata("method-categories")
-head(method_categories)
 ```
 
 ### Method Citations
 
-`r dataRetrieval:::get_description("method-citations")`
+Citation identifiers for water measurement methods.
 
 ```{r}
 method_citations <- read_waterdata_metadata("method-citations")
-head(method_citations)
 ```
 
 ### Citations
 
-`r dataRetrieval:::get_description("citations")`
+Citations associated with water measurement methods.
 
 ```{r}
 citations <- read_waterdata_metadata("citations")
-head(citations)
 ```
 
 
 ### National Aquifer Codes
 
-`r dataRetrieval:::get_description("national-aquifer-codes")`
+National aquifers are the principal aquifers or aquifer systems in the United States, defined as regionally extensive aquifers or aquifer systems that have the potential to be used as a source of potable water.
 
 ```{r}
 medium_codes <- read_waterdata_metadata("medium-codes")
-head(medium_codes)
 ```
 
 ### Parameter Codes
 
-`r dataRetrieval:::get_description("parameter-codes")`
+Parameter codes are 5-digit codes and associated descriptions used to identify the constituent measured and the units of measure. Some parameter code definitions include information about the sampling matrix, fraction, and methods used to measure the constituent. Some parameters are fixed-value (fxd) numeric codes having textual meaning (for example: parameter code 00041 is a weather code parameter, code of 60 means rain), but more commonly represent a numeric value for chemical, physical, or biological data.
 
 ```{r}
 parameter_codes <- read_waterdata_metadata("parameter-codes")
-head(parameter_codes)
 ```
 
 ### Reliability Codes
 
-`r dataRetrieval:::get_description("reliability-codes")`
+Code indicating the reliability of the data available for the site.
 
 ```{r}
 reliability_codes <- read_waterdata_metadata("reliability-codes")
-head(reliability_codes)
 ```
 
 ### Site Types
 
-`r dataRetrieval:::get_description("site-types")`
+The hydrologic cycle setting or a man-made feature thought to affect the hydrologic conditions measured at a site. Primary and secondary site types associated with data collection sites. All sites have a primary site type, and may additionally have a secondary site type that further describes the location.
 
 ```{r}
 site_types <- read_waterdata_metadata("site-types")
-head(site_types)
 ```
 
 ### State Identifiers
 
-`r dataRetrieval:::get_description("states")`
+State name or territory. Includes U.S. states and foreign entities classified under FIPS as ‘Principal Administrative Divisions’.
 
 ```{r}
 states <- read_waterdata_metadata("states")
-head(states)
 ```
 
 ### Statistic Codes
 
-`r dataRetrieval:::get_description("statistic-codes")`
+Statistic codes.
 
 ```{r}
 statistic_codes <- read_waterdata_metadata("statistic-codes")
-head(statistic_codes)
 ```
 
 
 ### Topographic Codes
 
-`r dataRetrieval:::get_description("topographic-codes")`
+The code that best describes the topographic setting in which the site is located. Topographic setting refers to the geomorphic features in the vicinity of the site.
 
 ```{r}
 topographic_codes <- read_waterdata_metadata("topographic-codes")
-head(topographic_codes)
 ```
 
 ### Time Zone Codes
 
-`r dataRetrieval:::get_description("time-zone-codes")`
+The ISO 8601 standard defines time zone offsets as a numerical value added to a local time to convert it to Coordinated Universal Time (UTC), either as +hh:mm or -hh:mm, or represented by the letter Z to explicitly indicate UTC. For example, +05:30 means 5 hours and 30 minutes ahead of UTC, while -08:00 means 8 hours behind UTC. The offset Z specifically signifies UTC.
 
 ```{r}
 time_zone_codes <- read_waterdata_metadata("time-zone-codes")
-head(time_zone_codes)
 ```
