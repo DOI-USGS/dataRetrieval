@@ -211,7 +211,7 @@ get_all_hrefs <- function(x) {
 #' DBI::dbDisconnect(con)
 #' }
 initial_connection <- function() {
-  con <- DBI::dbConnect(duckdb::duckdb(shared_home = TRUE))
+  con <- con <- DBI::dbConnect(duckdb::duckdb(home = tempfile("duckdb_")))
 
   token <- stac_token()
   if (token != "") {

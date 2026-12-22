@@ -83,7 +83,7 @@ but can be retrieved using \code{read_waterdata_continuous}.
 \donttest{
 
 df <- read_waterdata_continuous_bulk(
-    monitoring_location_id = "USGS-0208458892"
+    monitoring_location_id = "USGS-01463500"
 )
 nrow(df)
 
@@ -99,7 +99,7 @@ nrow(df)
 # df_3 <- read_waterdata_continuous_bulk(
 #     monitoring_location_id = c("USGS-01435000",
 #                                "USGS-05406360"),
-#     parameter_code = c("00060", "00065")
+#     parameter_code = c("00060", "00095")
 # )
 # nrow(df_3)
 # range(df_3$time)
