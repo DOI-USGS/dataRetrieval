@@ -37,7 +37,7 @@
 #' \donttest{
 #'
 #' df <- read_waterdata_continuous_bulk(
-#'     monitoring_location_id = "USGS-0208458892"
+#'     monitoring_location_id = "USGS-01463500"
 #' )
 #' nrow(df)
 #'
@@ -53,7 +53,7 @@
 #' # df_3 <- read_waterdata_continuous_bulk(
 #' #     monitoring_location_id = c("USGS-01435000",
 #' #                                "USGS-05406360"),
-#' #     parameter_code = c("00060", "00065")
+#' #     parameter_code = c("00060", "00095")
 #' # )
 #' # nrow(df_3)
 #' # range(df_3$time)
@@ -197,41 +197,35 @@ filter_stac <- function(
 #' fix_continuous_overlap(df1)
 #'
 fix_continuous_overlap <- function(df) {
-  no_dups <- data.table::uniqueN(data.table::data.table(df[, c(
+  dt <- data.table::as.data.table(df)
+  was_data_frame <- !data.table::is.data.table(df)
+
+  no_dups <- data.table::uniqueN(dt[, c(
     "time_series_id",
     "time"
-  )])) ==
-    nrow(df)
+  )]) ==
+    nrow(dt)
+
   if (!no_dups) {
     # For each time_series_id/time pair, keep only the row with the
     # most recent last_modified value, dropping the older duplicates.
-    was_data_frame <- !data.table::is.data.table(df)
-
-    dt <- data.table::as.data.table(df)
-
-    # Stable row index so original order can be restored after de-duping.
-    dt[, ".orig_order" := .I]
 
     # Order so that, within each group, the newest last_modified is last,
     # then keep the last row of each time_series_id/time group.
     data.table::setorderv(dt, c("time_series_id", "time", "last_modified"))
+
     dt <- dt[,
       .SD[.N],
       by = c("time_series_id", "time")
     ]
-
-    # Restore original row ordering and remove helper column.
-    data.table::setorderv(dt, ".orig_order")
-    dt[, ".orig_order" := NULL]
-
-    if (was_data_frame) {
-      df_out <- as.data.frame(dt)
-    } else {
-      df_out <- dt
-    }
-    return(df_out)
   } else {
-    return(df)
+    data.table::setorderv(dt, c("time_series_id", "time", "last_modified"))
+  }
+
+  if (was_data_frame) {
+    return(as.data.frame(dt))
+  } else {
+    return(dt)
   }
 }
 

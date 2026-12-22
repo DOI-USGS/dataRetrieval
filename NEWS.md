@@ -1,3 +1,8 @@
+dataRetrieval 2.7.29
+===================
+* Better ordering of continuous bulk data
+* Removed shared duckdb home
+
 dataRetrieval 2.7.28
 ===================
 * Introduction of STAC service. See "Introducing STAC functions" vignette.
