@@ -39,7 +39,7 @@ get_resp_data <- function(resp) {
     return(data.frame())
   }
 
-  return_df <- sf::read_sf(httr2::resp_body_string(resp))
+  return_df <- read_geojson(httr2::resp_body_string(resp), body[["features"]])
 
   return_df <- coerce_num_cols(return_df, is_sf = TRUE)
 
@@ -59,6 +59,51 @@ get_resp_data <- function(resp) {
   }
 
   return(return_df)
+}
+
+#' Read GeoJSON with the correct times
+#'
+#' `sf` ignores the UTC offset of a time, and reads the rest in the time zone
+#' of the session. The times are therefore parsed again from the text. A time
+#' without an offset is UTC, as the Water Data APIs mean it.
+#'
+#' @param x character GeoJSON
+#' @param features list of the features in `x`, parsed from JSON
+#'
+#' @noRd
+#' @return sf data frame
+#'
+read_geojson <- function(x, features) {
+  df <- sf::read_sf(x)
+
+  time_cols <- names(df)[vapply(df, inherits, logical(1), what = "POSIXct")]
+  for (time_col in time_cols) {
+    times <- vapply(
+      features,
+      function(feature) {
+        time <- feature[["properties"]][[time_col]]
+        if (is.null(time)) NA_character_ else time
+      },
+      character(1)
+    )
+    times <- lubridate::fast_strptime(
+      chartr(" ", "T", times),
+      c(
+        "%Y-%m-%dT%H:%M:%OS%z",
+        "%Y-%m-%dT%H:%M:%OS",
+        "%Y-%m-%dT%H:%M%z",
+        "%Y-%m-%dT%H:%M",
+        "%Y-%m-%d"
+      ),
+      tz = "UTC",
+      lt = FALSE
+    )
+    # Like sf, leave the time zone for display unset
+    attr(times, "tzone") <- NULL
+    df[[time_col]] <- times
+  }
+
+  df
 }
 
 #' Next request URL

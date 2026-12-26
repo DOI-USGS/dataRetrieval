@@ -2,6 +2,7 @@ dataRetrieval 2.7.29
 ===================
 * Better ordering of continuous bulk data
 * Removed shared duckdb home
+* Times from the Water Data and NGWMN APIs are now read with their UTC offset, and as UTC when they have none, such as `last_modified` in `read_waterdata_ts_meta`. Previously, any offset other than `+00:00` was ignored and the time was read in the time zone of the computer.
 
 dataRetrieval 2.7.28
 ===================

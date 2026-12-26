@@ -41,3 +41,46 @@ test_that("External WQP tests", {
   rawSample2 <- suppressWarnings(importWQP(url2))
   expect_is(rawSample2$ActivityStartDateTime, "POSIXct")
 })
+
+context("get_resp_data")
+
+test_that("times are read with their UTC offset, and as UTC without one", {
+  old_tz <- Sys.getenv("TZ", unset = NA)
+  on.exit(if (is.na(old_tz)) Sys.unsetenv("TZ") else Sys.setenv(TZ = old_tz))
+  Sys.setenv(TZ = "America/Chicago")
+
+  # The clocks in Chicago skip the fourth time.
+  times <- c(
+    '"2017-11-13T06:00:00+00:00"',
+    '"2019-05-10T16:25:19.500000+00:00"',
+    '"1983-09-22T00:00:00-06:00"',
+    '"2026-03-08T02:30:00"',
+    "null"
+  )
+  features <- paste0(
+    '{"type": "Feature", "geometry": null, "properties": {"time": ',
+    times,
+    "}}",
+    collapse = ","
+  )
+  resp <- httr2::response(
+    url = "https://api.waterdata.usgs.gov",
+    headers = "Content-Type: application/geo+json",
+    body = charToRaw(paste0(
+      '{"type": "FeatureCollection", "features": [',
+      features,
+      "]}"
+    ))
+  )
+
+  expect_equal(
+    format(get_resp_data(resp)$time, "%Y-%m-%d %H:%M:%OS1", tz = "UTC"),
+    c(
+      "2017-11-13 06:00:00.0",
+      "2019-05-10 16:25:19.5",
+      "1983-09-22 06:00:00.0",
+      "2026-03-08 02:30:00.0",
+      NA
+    )
+  )
+})
