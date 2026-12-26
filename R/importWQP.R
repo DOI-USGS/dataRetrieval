@@ -73,6 +73,10 @@ importWQP <- function(obs_url, tz = "UTC", csv = TRUE, convertType = TRUE) {
 
   attr(retval, 'spec') <- NULL
 
+  if (csv) {
+    retval <- unescape_quotes(retval)
+  }
+
   if (any(grepl("ERROR: INCOMPLETE DATA", retval[[1]]))) {
     stop(retval[[1]][grepl("ERROR: INCOMPLETE DATA", retval[[1]])])
   }
@@ -279,3 +283,8 @@ create_dateTime <- function(df, date_col, time_col, tz_col, tz) {
   return(df)
 }
 
+# A quotation mark in a quoted csv field is doubled, and fread leaves it so.
+unescape_quotes <- function(df) {
+  df[] <- lapply(df, gsub, pattern = '""', replacement = '"', fixed = TRUE)
+  df
+}

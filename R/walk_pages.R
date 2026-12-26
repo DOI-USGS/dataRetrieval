@@ -162,6 +162,8 @@ get_csv <- function(req, limit) {
       colClasses = "character"
     )
 
+    df <- unescape_quotes(df)
+
     df <- coerce_num_cols(df, is_sf = FALSE)
 
     df <- coerce_time_cols(df, is_sf = FALSE)

@@ -4,6 +4,7 @@ dataRetrieval 2.7.29
 * Removed shared duckdb home
 * Times from the Water Data and NGWMN APIs are now read with their UTC offset, and as UTC when they have none, such as `last_modified` in `read_waterdata_ts_meta`. Previously, any offset other than `+00:00` was ignored and the time was read in the time zone of the computer.
 * Water Quality Portal dates that come with a time of day, such as `ResourceDate` in the biological metric services, are now converted. Previously they became `NA`.
+* Quotation marks inside text are no longer doubled in results that come as csv: the Water Quality Portal, `read_waterdata_samples`, and the Water Data functions with `no_paging = TRUE`.
 
 dataRetrieval 2.7.28
 ===================

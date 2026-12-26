@@ -94,3 +94,22 @@ test_that("WQP dates with a time of day are converted", {
 
   expect_equal(df$ResourceDate, as.Date(c("2000-01-01", "2000-01-02", NA)))
 })
+
+test_that("doubled quotes in csv text are unescaped", {
+  df <- importWQP('id,note\n1,"SITESAMP=""Y"""\n2,"plain, text"\n3,""\n')
+  expect_equal(df$note, c('SITESAMP="Y"', "plain, text", ""))
+
+  # Quotes are not special in the tsv format, so they stay as they are.
+  df_tsv <- importWQP('id\tnote\n1\ta ""b""\n', csv = FALSE)
+  expect_equal(df_tsv$note, 'a ""b""')
+
+  # The Water Data APIs with no_paging = TRUE:
+  resp <- httr2::response(
+    body = charToRaw('id,monitoring_location_name\n1,"KINSEY 20"" TRUNKLINE"\n')
+  )
+  df_no_paging <- httr2::with_mocked_responses(
+    \(req) resp,
+    get_csv(httr2::request("https://api.waterdata.usgs.gov"), limit = 10)
+  )
+  expect_equal(df_no_paging$monitoring_location_name, 'KINSEY 20" TRUNKLINE')
+})
