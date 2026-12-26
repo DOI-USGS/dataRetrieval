@@ -220,8 +220,10 @@ parse_WQP <- function(retval, tz = "UTC") {
     if (length(dateCols_to_convert) > 0) {
       for (i in dateCols_to_convert) {
         if (i %in% names(retval)) {
+          # Some dates come with a time of day: "2000-01-01 00:00:00"
+          dates <- sub("[ T]\\d{2}:\\d{2}.*$", "", retval[[i]])
           retval[, i] <- suppressWarnings(as.Date(lubridate::parse_date_time(
-            retval[[i]],
+            dates,
             c("Ymd", "mdY")
           )))
         }

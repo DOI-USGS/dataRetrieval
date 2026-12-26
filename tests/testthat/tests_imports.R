@@ -84,3 +84,13 @@ test_that("times are read with their UTC offset, and as UTC without one", {
     )
   )
 })
+
+context("importWQP")
+
+test_that("WQP dates with a time of day are converted", {
+  df <- importWQP(
+    "id,ResourceDate\n1,2000-01-01 00:00:00\n2,2000-01-02\n3,\n"
+  )
+
+  expect_equal(df$ResourceDate, as.Date(c("2000-01-01", "2000-01-02", NA)))
+})
