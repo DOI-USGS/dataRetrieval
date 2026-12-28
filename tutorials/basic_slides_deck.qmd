@@ -47,6 +47,7 @@ py_require("seaborn")
 py_require("geopandas")
 py_require("folium")
 py_require("mapclassify")
+py_require("os")
 options(dplyr.summarise.inform = FALSE)
 
 theme_set(theme_bw(base_size = 20))
@@ -93,7 +94,6 @@ dt_me <- function(
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn
-import matplotlib.pyplot as plt
 import geopandas as gpd
 import os
 import dataretrieval
