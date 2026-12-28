@@ -73,6 +73,10 @@ importWQP <- function(obs_url, tz = "UTC", csv = TRUE, convertType = TRUE) {
 
   attr(retval, 'spec') <- NULL
 
+  if (csv) {
+    retval <- unescape_quotes(retval)
+  }
+
   if (any(grepl("ERROR: INCOMPLETE DATA", retval[[1]]))) {
     stop(retval[[1]][grepl("ERROR: INCOMPLETE DATA", retval[[1]])])
   }
@@ -220,8 +224,10 @@ parse_WQP <- function(retval, tz = "UTC") {
     if (length(dateCols_to_convert) > 0) {
       for (i in dateCols_to_convert) {
         if (i %in% names(retval)) {
+          # Some dates come with a time of day: "2000-01-01 00:00:00"
+          dates <- sub("[ T]\\d{2}:\\d{2}.*$", "", retval[[i]])
           retval[, i] <- suppressWarnings(as.Date(lubridate::parse_date_time(
-            retval[[i]],
+            dates,
             c("Ymd", "mdY")
           )))
         }
@@ -277,3 +283,8 @@ create_dateTime <- function(df, date_col, time_col, tz_col, tz) {
   return(df)
 }
 
+# A quotation mark in a quoted csv field is doubled, and fread leaves it so.
+unescape_quotes <- function(df) {
+  df[] <- lapply(df, gsub, pattern = '""', replacement = '"', fixed = TRUE)
+  df
+}
