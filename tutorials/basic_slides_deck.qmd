@@ -87,7 +87,7 @@ dt_me <- function(
 ```
 
 ```{python}
-#| echo: false
+#| include: false
 #| label: loadlibs
 
 import matplotlib.pyplot as plt
@@ -582,6 +582,7 @@ Within your code, add:
 #| eval: false
 #| label: osexample
 import os
+
 os.environ["API_USGS_PAT"] = "abc123"
 ```
 
@@ -948,10 +949,10 @@ sites_available <- read_waterdata_combined_meta(
 #| label: pycombinedmeta
 #| eval: false
 sites_available, md = waterdata.get_combined_metadata(
-  state_name = "Wisconsin",
-  county_name = "Dane County",
-  parameter_code = ["00060", "00010"],
-  statistic_id = "00003"
+    state_name="Wisconsin",
+    county_name="Dane County",
+    parameter_code=["00060", "00010"],
+    statistic_id="00003",
 )
 
 ```
@@ -1271,12 +1272,11 @@ site = "USGS-01631000"
 pcode = "00660"
 
 qw_data, md_qw = waterdata.get_samples(
-    monitoringLocationIdentifier = site,
-    usgsPCode = pcode,
-    service = "results",
-    profile = "basicphyschem",
+    monitoringLocationIdentifier=site,
+    usgsPCode=pcode,
+    service="results",
+    profile="basicphyschem",
 )
-
 
 ```
 
