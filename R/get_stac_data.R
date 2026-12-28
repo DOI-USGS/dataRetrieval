@@ -75,7 +75,10 @@ get_stac_data <- function(
   df_out <- do.call(filter_stac, split_args[["non_stac_args"]])
 
   df_out_loaded <- df_out |> dplyr::collect()
-  df_out_loaded$qualifier <- as.character(df_out_loaded$qualifier)
+  df_out_loaded$qualifier <- sapply(df_out_loaded$qualifier, function(x) {
+    paste0(x, collapse = ", ")
+  })
+
   df_out_loaded$value <- as.numeric(df_out_loaded$value)
 
   if (isTRUE(getOption("dataRetrieval.verbose"))) {
