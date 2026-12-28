@@ -11,4 +11,6 @@ dependencies:
   - pyqt
   - folium>=0.12
   - mapclassify
+  - seaborn
+  - os
 prefix: /home/user/miniforge3/envs/dataretrieval

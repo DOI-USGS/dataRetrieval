@@ -37,6 +37,7 @@ library(reticulate)
 py_require("dataretrieval")
 py_require("panda")
 py_require("matplotlib")
+py_require("os")
 
 options(dplyr.summarise.inform = FALSE)
 
